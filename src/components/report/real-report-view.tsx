@@ -36,6 +36,7 @@ import { findingFixStatus } from "@/lib/remediation-eligibility";
 import { useAdaptivePoll } from "@/lib/use-adaptive-poll";
 import { cn } from "@/lib/utils";
 import { RealFindingDrawer } from "./real-finding-drawer";
+import { ReleaseChecksPanel } from "./release-checks";
 
 type Severity = "critical" | "high" | "medium" | "low" | "info";
 const ACTIVE_SCAN_STATUSES: PublicScanJob["status"][] = ["queued", "retrieving", "scanning"];
@@ -519,6 +520,10 @@ export function RealReportView({ jobId }: { jobId: string }) {
               </Button>
             )}
           </div>
+        )}
+
+        {job.repository.commitSha && !notScanned && (
+          <ReleaseChecksPanel key={job.id} jobId={job.id} repositoryUrl={job.repository.url} />
         )}
 
         {/* Scanner Engine Metrics */}

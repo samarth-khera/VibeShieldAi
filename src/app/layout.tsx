@@ -7,9 +7,9 @@ const grotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["lat
 const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "VibeShield AI — Find the security holes AI left behind",
+  title: "VibeShield AI — Know what you’re shipping",
   description:
-    "Scan your GitHub repository for exposed secrets, insecure code patterns and vulnerable dependencies. Live scanning is not connected yet — explore the sample report.",
+    "Scan GitHub repositories for security issues, review AI fixes, and inspect release checks before deploying.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

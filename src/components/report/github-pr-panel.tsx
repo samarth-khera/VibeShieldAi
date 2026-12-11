@@ -25,6 +25,7 @@ import {
   type PublicRemediation,
 } from "@/lib/scan-client";
 import { DiffViewer } from "./diff-viewer";
+import { ReleaseChecksPanel } from "./release-checks";
 import { useGithubStatus, type GithubStatusHandle } from "./repository-authorization";
 
 const FAILURE_TITLES: Record<string, string> = {
@@ -322,6 +323,15 @@ export function GithubPullRequestPanel({
             View pull request on GitHub <ExternalLink className="size-3" />
           </a>
         </div>
+      )}
+
+      {prDone && pr?.url && pr.headSha && (
+        <ReleaseChecksPanel
+          key={pr.headSha}
+          jobId={jobId}
+          fixId={remediation.id}
+          repositoryUrl={pr.url.replace(/\/pull\/\d+$/, "")}
+        />
       )}
 
       <div className="flex flex-wrap items-center gap-2">

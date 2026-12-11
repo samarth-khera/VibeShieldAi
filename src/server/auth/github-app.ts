@@ -329,3 +329,20 @@ export async function addRepositoryToInstallation(
   if (r.status === 404) return "not_found";
   return "rejected";
 }
+
+/** GitHub applies both installation selection and user access to this endpoint. */
+export async function listInstallationRepositories(token: string, installationId: number, page: number, fetchImpl: FetchLike) {
+  const pageSize = 50;
+  const result = await apiGet(fetchImpl, token, `/user/installations/${installationId}/repositories?per_page=${pageSize}&page=${page}`);
+  if (result.status === 403 || result.status === 404) return null;
+  const body = result.body as {
+    total_count?: number;
+    repositories?: { id: number; full_name: string; private: boolean }[];
+  } | null;
+  if (result.status !== 200 || !Array.isArray(body?.repositories)) throw new GithubAuthError("network_error");
+
+  return {
+    repositories: body.repositories.map((repo) => ({ id: repo.id, fullName: repo.full_name, private: repo.private })),
+    nextPage: (body.total_count ?? body.repositories.length) > page * pageSize ? page + 1 : null,
+  };
+}

@@ -1,3 +1,5 @@
+import type { ReleaseChecks } from "./release-checks";
+import type { GithubDirectory, GithubRepositoryPage } from "./github-directory";
 export type ScanStatus =
   | "queued"
   | "retrieving"
@@ -200,6 +202,9 @@ export const submitScan = (repositoryUrl: string, turnstileToken?: string) =>
   });
 
 export const fetchScan = (id: string) => request<PublicScanJob>(`/api/scans/${encodeURIComponent(id)}`);
+
+export const fetchReleaseChecks = (id: string, fixId?: string) =>
+  request<ReleaseChecks>(`/api/scans/${encodeURIComponent(id)}/checks${fixId ? `?fix=${encodeURIComponent(fixId)}` : ""}`);
 
 export const retryScan = (id: string) =>
   request<PublicScanJob>(`/api/scans/${encodeURIComponent(id)}/retry`, { method: "POST" });
@@ -454,10 +459,16 @@ export type GithubStatus = {
   links: { connect: string; install: string; manageInstallations: string };
 };
 
-export const fetchGithubStatus = (jobId: string, returnTo: string) =>
-  request<GithubStatus>(
-    `/api/auth/github/status?jobId=${encodeURIComponent(jobId)}&returnTo=${encodeURIComponent(returnTo)}`,
-  );
+export function fetchGithubStatus(jobId?: string, returnTo = "/") {
+  const query = new URLSearchParams({ returnTo });
+  if (jobId) query.set("jobId", jobId);
+  return request<GithubStatus>(`/api/auth/github/status?${query}`);
+}
+
+export const fetchGithubDirectory = () => request<GithubDirectory>("/api/auth/github/repositories");
+
+export const fetchGithubRepositories = (installation: number, page: number) =>
+  request<GithubRepositoryPage>(`/api/auth/github/repositories?installation=${installation}&page=${page}`);
 
 /** What the server bound for one "authorize this repository" confirmation (shown in the dialog). */
 export type RepositoryAuthorizationPrepared = {

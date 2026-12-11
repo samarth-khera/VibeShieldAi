@@ -7,9 +7,12 @@ import { cn, parseGithubUrl } from "@/lib/utils";
 import { ScanStatusPanel } from "./scan-status";
 import { useScanJob } from "./use-scan-job";
 import { TurnstileWidget } from "./turnstile-widget";
+import { GithubConnect, useHomeGithub } from "./github-session";
+import { RepositoryPicker } from "./repository-picker";
 
 export function ScanForm() {
   const id = useId();
+  const github = useHomeGithub();
   const [value, setValue] = useState("");
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -32,12 +35,40 @@ export function ScanForm() {
   }
 
   return (
-    <div id="scan" className="w-full max-w-xl">
+    <div className="w-full min-w-0">
+      {github?.notice && <p role="status" className="release-notice">{github.notice}</p>}
+      {github?.status?.connected ? (
+        <>
+          <RepositoryPicker
+            key={github.status.user?.login}
+            status={github.status}
+            disabled={busy}
+            onSelect={(url) => {
+              setValue(url);
+              if (hasError) reset();
+            }}
+          />
+          <button
+            className="release-inline-link release-disconnect"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              void github.disconnect();
+              setValue("");
+              reset();
+            }}
+          >Disconnect GitHub</button>
+        </>
+      ) : github?.status?.configured === false ? (
+        !github.notice && <p className="release-notice">GitHub connection is unavailable on this deployment. You can still scan a public repository.</p>
+      ) : github ? (
+        <div className="release-picker"><GithubConnect compact /></div>
+      ) : null}
       <form onSubmit={onSubmit} noValidate>
-        <label htmlFor={id} className="sr-only">GitHub repository URL</label>
+        <label htmlFor={id} className="release-input-label">GitHub repository URL</label>
         <div
           className={cn(
-            "flex flex-col gap-2 rounded-xl border bg-surface p-2 transition-colors sm:flex-row sm:items-center sm:rounded-full",
+            "flex flex-col gap-2 rounded-xl border bg-surface p-2 transition-colors sm:flex-row sm:items-center",
             hasError ? "border-sev-critical" : "border-line-bright focus-within:border-accent",
           )}
         >
@@ -101,11 +132,8 @@ export function ScanForm() {
 
       <div id={`${id}-hint`} className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-3">
         <Button href="/demo-report" variant="secondary">
-          <FileSearch className="size-4" aria-hidden /> View Sample Report (Demo)
+          <FileSearch className="size-4" aria-hidden /> View sample report
         </Button>
-        <p className="font-mono text-xs text-muted">
-          Real security analysis: Gitleaks secrets · Semgrep rules · OSV-Scanner lockfiles
-        </p>
       </div>
     </div>
   );

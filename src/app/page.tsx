@@ -1,57 +1,65 @@
-import { Navbar } from "@/components/site/navbar";
-import { Footer } from "@/components/site/footer";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { GithubConnect, GithubSession } from "@/components/home/github-session";
+import { HeroScene } from "@/components/home/hero-scene";
+import { ProductWalkthrough } from "@/components/home/product-walkthrough";
 import { ScanForm } from "@/components/home/scan-form";
-import { DashboardPreview } from "@/components/home/dashboard-preview";
-import { Ticker } from "@/components/home/ticker";
-import { Metrics } from "@/components/home/metrics";
-import { Features } from "@/components/home/features";
-import { HowItWorks } from "@/components/home/how-it-works";
-import { SampleCta } from "@/components/home/faq-cta";
-
-const headline = ["Find", "the", "security", "holes", "AI", "left", "behind."];
+import { Logo } from "@/components/site/logo";
+import "./home.css";
 
 export default function Home() {
   return (
-    <>
-      <Navbar />
-      <main className="flex-1">
-        <div className="relative overflow-hidden">
-          <div className="bg-grid pointer-events-none absolute inset-0" aria-hidden />
-          <section className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 pb-20 pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:pt-24">
-            <div>
-              <p className="hero-rise inline-flex items-center gap-2 rounded-full border border-line-bright px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-muted">
-                <span className="size-1.5 rounded-full bg-accent" aria-hidden /> Security for AI-generated code
-              </p>
-              <h1 className="mt-6 font-display text-5xl font-bold leading-[1] tracking-tight sm:text-6xl lg:text-7xl">
-                {headline.map((w, i) => (
-                  <span
-                    key={i}
-                    className={`hero-word mr-[0.25em] ${i >= 4 ? "text-accent" : ""}`}
-                    style={{ animationDelay: `${i * 70}ms` }}
-                  >
-                    {w}
-                  </span>
-                ))}
+    <GithubSession>
+      <main className="release-home flex-1" id="main-content">
+        <section className="release-hero" aria-labelledby="hero-title">
+          <HeroScene />
+          <header className="release-topbar">
+            <nav aria-label="Primary" className="release-nav">
+              <Logo className="release-brand" />
+              <div className="release-nav-actions">
+                <a href="#how-it-works" className="release-nav-link">How it works</a>
+                <GithubConnect compact />
+              </div>
+            </nav>
+          </header>
+          <div className="release-hero-inner">
+            <div className="release-hero-copy">
+              <h1 id="hero-title">
+                <span>Know what</span>
+                <span>you’re shipping.</span>
               </h1>
-              <p className="hero-rise mt-7 max-w-xl text-lg leading-relaxed text-muted [animation-delay:500ms]">
-                Scan your GitHub repository for exposed secrets, insecure code patterns and vulnerable dependencies. Get clear findings, evidence and actionable fixes.
-              </p>
-              <div className="hero-rise mt-9 [animation-delay:600ms]">
-                <ScanForm />
+              <p>Scan your GitHub repo for security issues, review AI fixes, and check your release before you deploy.</p>
+              <div className="release-hero-actions">
+                <GithubConnect />
+                <a href="#how-it-works" className="release-walkthrough-link">
+                  <ArrowDown size={17} aria-hidden /> See how it works
+                </a>
               </div>
             </div>
-            <div className="hero-rise [animation-delay:700ms]">
-              <DashboardPreview />
+          </div>
+        </section>
+
+        <ProductWalkthrough />
+
+        <section id="scan" className="release-workspace" aria-labelledby="scan-title">
+          <div className="release-shell release-workspace-grid">
+            <div className="release-reveal">
+              <h2 id="scan-title">Start with your repo.</h2>
+              <p>Connect GitHub to select an authorized repository, or paste a public repository link to start a scan.</p>
             </div>
-          </section>
-        </div>
-        <Ticker />
-        <Metrics />
-        <Features />
-        <HowItWorks />
-        <SampleCta />
+            <div className="release-scan-card release-reveal">
+              <ScanForm />
+            </div>
+          </div>
+        </section>
+
+        <footer className="release-footer">
+          <div className="release-shell">
+            <Logo className="release-brand" />
+            <Link href="/demo-report">Sample report <ArrowUpRight size={16} aria-hidden /></Link>
+          </div>
+        </footer>
       </main>
-      <Footer />
-    </>
+    </GithubSession>
   );
 }
