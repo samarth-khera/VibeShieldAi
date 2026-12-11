@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "./logo";
+import { cn } from "@/lib/utils";
 
 export const REPO_URL = "https://github.com/samarth-khera/VibeShieldAi";
 
-export function Footer() {
+export function Footer({ className }: { className?: string }) {
   return (
-    <footer className="mt-20 border-t border-line bg-void">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 px-6 py-8">
+    <footer className={cn("mt-20 border-t border-line bg-void", className)}>
+      <div className="mx-auto flex max-w-[83rem] flex-wrap items-center justify-between gap-5 px-6 py-8">
         <Logo />
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted">
           <Link className="hover:underline" href="/scan">Scan a repository</Link>

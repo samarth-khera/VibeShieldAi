@@ -1,0 +1,53 @@
+"use client";
+
+import { useId, useRef, useState } from "react";
+import { GitBranch, Globe } from "lucide-react";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { CiChecks } from "./ci-checks";
+import { WebsiteChecks } from "./website-checks";
+
+const modes = [
+  { label: "Website checks", icon: Globe },
+  { label: "Repository CI", icon: GitBranch },
+] as const;
+
+export function TestingWorkspace({ initialReport }: { initialReport: string }) {
+  const [active, setActive] = useState(initialReport ? 1 : 0);
+  const id = useId();
+  const reduced = useReducedMotion();
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function onKey(event: React.KeyboardEvent, index: number) {
+    const next = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setActive(next);
+    buttons.current[next]?.focus();
+  }
+
+  return (
+    <div>
+      <LayoutGroup id={id}>
+        <div role="tablist" aria-label="Testing mode" className="mb-5 flex w-fit max-w-full gap-1 rounded-xl border border-line bg-elevated p-1 sm:mb-7">
+          {modes.map(({ label, icon: Icon }, index) => (
+            <button
+              key={label}
+              ref={(element) => { buttons.current[index] = element; }}
+              role="tab" type="button"
+              id={`${id}-tab-${index}`} aria-controls={`${id}-pane-${index}`}
+              aria-selected={active === index} tabIndex={active === index ? 0 : -1}
+              onClick={() => setActive(index)} onKeyDown={(event) => onKey(event, index)}
+              className="relative isolate inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-muted outline-offset-2 aria-selected:text-foreground sm:px-4"
+            >
+              {active === index && <motion.span layoutId="active-mode" className="absolute inset-0 -z-10 rounded-lg border border-line bg-surface shadow-xs"
+                transition={{ duration: reduced ? 0 : 0.2, ease: "easeOut" }} />}
+              <Icon size={16} aria-hidden /> {label}
+            </button>
+          ))}
+        </div>
+      </LayoutGroup>
+      <div role="tabpanel" id={`${id}-pane-0`} aria-labelledby={`${id}-tab-0`} hidden={active !== 0}><WebsiteChecks /></div>
+      <div role="tabpanel" id={`${id}-pane-1`} aria-labelledby={`${id}-tab-1`} hidden={active !== 1}><CiChecks initialReport={initialReport} /></div>
+    </div>
+  );
+}

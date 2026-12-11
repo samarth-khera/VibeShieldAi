@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useId } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, GitBranch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReleaseChecksPanel } from "@/components/report/release-checks";
 import { reportIdFrom, useRecentScanIds } from "@/lib/recent-scans";
@@ -42,16 +42,16 @@ export function CiChecks({ initialReport }: { initialReport: string }) {
   }
 
   return (
-    <section aria-labelledby={`${id}-title`} className="min-w-0 rounded-3xl border border-line bg-surface p-5 sm:p-7">
-      <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight">Repository CI</h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted">Review build, lint, unit, integration, and other checks your repository publishes to GitHub for the scanned commit.</p>
+    <section aria-labelledby={`${id}-title`} className="min-w-0 max-w-4xl rounded-2xl border border-line bg-surface p-5 sm:p-8">
+      <h2 id={`${id}-title`} className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><GitBranch size={20} aria-hidden /> Repository CI</h2>
+      <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">Review build, lint, unit, integration, and other checks your repository publishes to GitHub for the scanned commit.</p>
       <form className="mt-5" onSubmit={(event) => { event.preventDefault(); open(input); }}>
         <label className="text-sm font-medium" htmlFor={id}>Report link or ID</label>
         <div className="mt-2 flex flex-wrap gap-2">
           <input id={id} value={input} onChange={(event) => setInput(event.target.value)} maxLength={250}
-            className="min-w-0 flex-1 rounded-xl border border-line-bright bg-background px-3 py-2 text-sm"
+            className="min-h-12 min-w-0 flex-1 rounded-xl border border-line-bright bg-background px-3 py-2 text-base sm:text-sm"
             placeholder="/report/…" />
-          <Button type="submit" variant="secondary">Open report</Button>
+          <Button type="submit" size="lg">Open report</Button>
         </div>
       </form>
       {recent.length > 0 && (
