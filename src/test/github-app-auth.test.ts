@@ -108,6 +108,7 @@ describe("authorization initiation and callback", () => {
     for (const bad of ["//evil.example", "https://evil.example", "/\\evil", "/report/x/../../admin", "javascript:alert(1)"]) {
       expect(safeReturnTo(bad)).toBe("/");
     }
+    expect(safeReturnTo("/scan")).toBe("/scan");
     expect(safeReturnTo("/report/abc_DEF-1?finding=f1&mode=autofix")).toBe("/report/abc_DEF-1?finding=f1&mode=autofix");
   });
 

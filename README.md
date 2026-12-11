@@ -26,11 +26,12 @@
    - Explicit human review and approval required before applying fixes.
    - Isolated sandbox rescan verification to confirm vulnerability resolution without regressions.
 
-## Connect GitHub and review release checks
+## Scan, test, and review
 
-Use **Connect GitHub** on the homepage and select a repository authorized in the VibeShield GitHub App. Public repository URLs also work without connecting. See [GitHub App setup](docs/github-app-setup.md) for OAuth and private scan configuration.
-
-In a scan report, **Load GitHub checks** reads CI results for the scanned commit. Choose the checks you want to see, then refresh for updated results. After publishing a verified fix, the pull request panel can compare those checks against the fix commit. Builds, tests, staging checks, and performance checks run in the repository's configured CI. Private CI results require the GitHub App's optional **Checks: Read-only** repository permission.
+- **Scan** connects GitHub and lets you choose an authorized repository. Anyone can also paste a public repository URL. See [GitHub App setup](docs/github-app-setup.md) for OAuth and private scan configuration.
+- **Testing** runs the selected HTTPS, content type, visible header, and single-request timing checks from the browser. For an external staging host, allow the VibeShield origin and the `X-VibeShield-Test` request header in CORS. Expose `Strict-Transport-Security`, `Content-Security-Policy`, and `X-Content-Type-Options` if the page should report them. The request uses no credentials and follows no redirects.
+- **Testing** can also open a scan report and read GitHub CI results for its exact commit. Build, unit, integration, browser, and load tests run in the repository's configured CI. Private CI results require the GitHub App's optional **Checks: Read-only** repository permission. Published fixes support before-and-after comparisons in the scan report.
+- **Reports** loads recent scan data from the existing Postgres-backed API. The report IDs are saved in the current browser, and existing report URLs can be opened directly.
 
 ## Documentation
 - [Gemini Free-Tier Setup & Zero-Billing Guide](docs/gemini-setup.md)
