@@ -26,6 +26,12 @@
    - Explicit human review and approval required before applying fixes.
    - Isolated sandbox rescan verification to confirm vulnerability resolution without regressions.
 
+## Connect GitHub and review release checks
+
+Use **Connect GitHub** on the homepage and select a repository authorized in the VibeShield GitHub App. Public repository URLs also work without connecting. See [GitHub App setup](docs/github-app-setup.md) for OAuth and private scan configuration.
+
+In a scan report, **Load GitHub checks** reads CI results for the scanned commit. Choose the checks you want to see, then refresh for updated results. After publishing a verified fix, the pull request panel can compare those checks against the fix commit. Builds, tests, staging checks, and performance checks run in the repository's configured CI. Private CI results require the GitHub App's optional **Checks: Read-only** repository permission.
+
 ## Documentation
 - [Gemini Free-Tier Setup & Zero-Billing Guide](docs/gemini-setup.md)
 

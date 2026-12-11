@@ -8,9 +8,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "/#features", label: "Features" },
-  { href: "/#how-it-works", label: "How It Works" },
-  { href: "/demo-report", label: "Sample Report" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/demo-report", label: "Sample report" },
 ];
 
 export function Navbar() {

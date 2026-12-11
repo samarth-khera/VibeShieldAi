@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
-/* Tokens extracted from the live saasfolio.tech stylesheet (:root). */
+/* Shared UI colors for repository scans, reports and dialogs. */
 :root {
-  --background: #050505;
-  --background-void: #000000;
-  --surface: #0c0c0c;
-  --surface-elevated: #141414;
-  --surface-hover: #1c1c1c;
-  --foreground: #f4f4f5;
-  --foreground-muted: #8e8e93;
-  --border-subtle: #ffffff14;
-  --border-bright: #ffffff2e;
-  --accent: #c6ff3d;
-  --accent-hover: #d8ff66;
-  --accent-glow: #c6ff3d59;
-  --accent-glow-subtle: #c6ff3d1f;
-  --accent-foreground: #000000;
-  --violet-accent: #7c5cff;
+  --background: #faf9f5;
+  --background-void: #efede5;
+  --surface: #fffefa;
+  --surface-elevated: #f3f0e8;
+  --surface-hover: #eeeadf;
+  --foreground: #1d1b17;
+  --foreground-muted: #5b574d;
+  --border-subtle: #221b141c;
+  --border-bright: #221b143b;
+  --accent: #292720;
+  --accent-hover: #48433a;
+  --accent-glow: #29272038;
+  --accent-glow-subtle: #29272012;
+  --accent-foreground: #fffdf8;
+  --violet-accent: #51483b;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 14px;
@@ -38,10 +38,10 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-foreground);
   --color-violet: var(--violet-accent);
-  --color-sev-critical: #fb7185;
-  --color-sev-high: #f59e0b;
-  --color-sev-medium: #fde68a;
-  --color-sev-low: #22d3ee;
+  --color-sev-critical: #a32d3f;
+  --color-sev-high: #92510c;
+  --color-sev-medium: #7e5d12;
+  --color-sev-low: #375d4d;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
@@ -83,7 +83,7 @@
 
 html {
   background: var(--background-void);
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
 }
@@ -100,14 +100,14 @@ body {
 /* Reference-style faint grid + dot texture */
 .bg-grid {
   background-image:
-    linear-gradient(#ffffff08 1px, transparent 0),
-    linear-gradient(90deg, #ffffff08 1px, transparent 0);
+    linear-gradient(#231c1309 1px, transparent 0),
+    linear-gradient(90deg, #231c1309 1px, transparent 0);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 75%);
 }
 .accent-line { background: linear-gradient(90deg, transparent, var(--accent), transparent); }
 
-::selection { background: var(--accent); color: #000; }
+::selection { background: var(--accent); color: var(--accent-foreground); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
 .hero-word { display: inline-block; opacity: 0; animation: word-enter 0.8s var(--ease-luxury) forwards; }
