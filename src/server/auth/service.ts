@@ -27,7 +27,7 @@ const SESSION_TTL_MS = 30 * 24 * 3600_000;
 const STATE_TTL_MS = 10 * 60_000;
 /** Refresh a little before GitHub's 8-hour user-token expiry. */
 const REFRESH_SKEW_MS = 2 * 60_000;
-const RETURN_TO_RE = /^\/(report\/[A-Za-z0-9_-]{1,64})?(\?[A-Za-z0-9_=&%.-]{0,200})?$/;
+const RETURN_TO_RE = /^\/(scan|report\/[A-Za-z0-9_-]{1,64})?(\?[A-Za-z0-9_=&%.-]{0,200})?$/;
 
 const nowOf = (deps: AuthDeps) => (deps.now ?? (() => new Date()))();
 

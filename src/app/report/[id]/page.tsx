@@ -17,8 +17,8 @@ function ReportBody(props: { params: Promise<{ id: string }> }) {
 export default function ReportPage(props: { params: Promise<{ id: string }> }) {
   return (
     <>
-      <Navbar />
-      <main className="flex-1">
+      <Navbar activeRoute="/reports" />
+      <main id="main-content" tabIndex={-1} className="flex-1">
         <Suspense
           fallback={
             <div className="mx-auto max-w-7xl px-4 py-16 text-center text-muted-foreground">

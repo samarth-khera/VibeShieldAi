@@ -523,7 +523,12 @@ export function RealReportView({ jobId }: { jobId: string }) {
         )}
 
         {job.repository.commitSha && !notScanned && (
-          <ReleaseChecksPanel key={job.id} jobId={job.id} repositoryUrl={job.repository.url} />
+          <div>
+            <ReleaseChecksPanel key={job.id} jobId={job.id} repositoryUrl={job.repository.url} />
+            <Link href={`/testing?report=${job.id}`} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
+              Open in Testing
+            </Link>
+          </div>
         )}
 
         {/* Scanner Engine Metrics */}

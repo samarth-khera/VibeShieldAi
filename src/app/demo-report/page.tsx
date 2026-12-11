@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default function DemoReportPage() {
   return (
     <>
-      <Navbar />
-      <main className="flex-1">
+      <Navbar activeRoute="/reports" />
+      <main id="main-content" tabIndex={-1} className="flex-1">
         <ReportView />
       </main>
       <Footer />

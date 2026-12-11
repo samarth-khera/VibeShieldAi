@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { rememberScan } from "@/lib/recent-scans";
 import {
   ApiRequestError,
   TERMINAL_STATUSES,
@@ -73,6 +74,7 @@ export function useScanJob() {
       setFlow({ phase: "validating" });
       try {
         const job = await submitScan(url, turnstileToken);
+        rememberScan(job.id);
         if (myRun !== runId.current) return;
         setFlow({ phase: "job", job, stale: false, pollError: false });
         poll(job.id, Date.now(), 0, 0, myRun);
