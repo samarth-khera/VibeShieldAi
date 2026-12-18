@@ -44,6 +44,15 @@ export default function ScanPage() {
           </ul>
         </aside>
       </div>
+      <section aria-labelledby="after-scan-title" className="mt-12 border-t border-line pt-8 sm:mt-16 sm:pt-12">
+        <h2 id="after-scan-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">After you start a scan.</h2>
+        <dl className="mt-6 grid gap-6 sm:grid-cols-3">
+          <div><dt className="font-semibold">Check the scanned commit</dt><dd className="mt-2 text-sm leading-relaxed text-muted">The report identifies the commit analyzed and summarizes the scanner coverage.</dd></div>
+          <div><dt className="font-semibold">Review the evidence</dt><dd className="mt-2 text-sm leading-relaxed text-muted">Read findings by severity, then inspect the relevant file and details before deciding what to fix.</dd></div>
+          <div><dt className="font-semibold">Decide what to do next</dt><dd className="mt-2 text-sm leading-relaxed text-muted">Review a proposed patch for supported findings or open Testing when you have a release to check.</dd></div>
+        </dl>
+        <Link className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline" href="/how-it-works">Read the full workflow <ArrowUpRight size={15} aria-hidden /></Link>
+      </section>
     </WorkspacePage>
   );
 }
