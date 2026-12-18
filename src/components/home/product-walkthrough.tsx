@@ -52,12 +52,20 @@ function PreviewSlide({ step, reduced, direction }: { step: Step; reduced: boole
         show: {
           opacity: 1,
           x: 0,
-          transition: { duration: reduced ? 0.14 : 0.24, ease: [0.22, 1, 0.36, 1] },
+          transition: {
+            duration: 0.24,
+            ease: [0.22, 1, 0.36, 1],
+            opacity: { duration: reduced ? 0.14 : 0.2, ease: "easeInOut" },
+          },
         },
         exit: (direction: number) => ({
           opacity: 0,
           x: reduced ? 0 : -direction * 16,
-          transition: { duration: reduced ? 0.12 : 0.16, ease: [0.55, 0, 1, 0.45] },
+          transition: {
+            duration: 0.16,
+            ease: [0.55, 0, 1, 0.45],
+            opacity: { duration: 0.12, ease: "easeOut" },
+          },
         }),
       }}
       initial="enter"
