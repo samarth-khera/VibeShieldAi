@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Activity, ArrowRight, Brackets, Check, Globe, Loader2, ShieldCheck, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { parseWebsiteTarget, runWebsiteChecks, websiteChecks, type WebsiteCheckId, type WebsiteResult } from "@/lib/website-checks";
@@ -24,7 +24,6 @@ export function WebsiteChecks() {
     event.preventDefault();
     if (!authorized || !selected.length || busy) return;
     setBusy(true);
-    setResult(null);
     setError(null);
     try {
       const target = parseWebsiteTarget(url);
@@ -37,6 +36,14 @@ export function WebsiteChecks() {
     }
   }
 
+  const outputStatus = busy
+    ? "Waiting for the page to respond…"
+    : error
+      ? "This run did not complete."
+      : result
+        ? "Checks completed."
+        : "Your results will appear here after a run.";
+
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.68fr)]">
       <section aria-labelledby={`${id}-title`} className="min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-8">
@@ -47,7 +54,7 @@ export function WebsiteChecks() {
           <div className="mt-2 flex items-center gap-2 rounded-xl border border-line-bright bg-background px-3 focus-within:border-accent">
             <Globe size={18} className="shrink-0 text-muted" aria-hidden />
             <input id={`${id}-url`} type="url" required maxLength={500} value={url} disabled={busy}
-              onChange={(event) => { setUrl(event.target.value); setAuthorized(false); }}
+              onChange={(event) => { setUrl(event.target.value); setAuthorized(false); setError(null); }}
               placeholder="https://staging.yoursite.com"
               className="min-h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted/70 sm:text-sm"
               aria-describedby={error ? `${id}-error` : undefined} />
@@ -89,21 +96,28 @@ export function WebsiteChecks() {
         </details>
       </section>
 
-      <section aria-labelledby={`${id}-results`} className="min-w-0 rounded-2xl bg-accent p-5 text-accent-fg sm:p-8" aria-busy={busy}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 id={`${id}-results`} className="text-2xl font-semibold tracking-tight">Test output</h2>
-          <Activity size={19} className="mt-1 text-accent-fg/85" aria-hidden />
+      <section aria-labelledby={`${id}-results`} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className="flex items-center justify-between gap-3 bg-accent px-5 py-4 text-accent-fg sm:px-7">
+          <h2 id={`${id}-results`} className="text-xl font-semibold tracking-tight">Test output</h2>
+          <Activity size={19} className="text-accent-fg/85" aria-hidden />
         </div>
-        <AnimatePresence mode="wait" initial={false}>
+        <div className="px-5 py-5 sm:px-7 sm:py-6">
+          <p role="status" className="text-sm leading-relaxed text-muted">{outputStatus}</p>
           {result ? (
-            <motion.div key="result" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.2 }} className="mt-3" aria-live="polite">
-              <p className="wrap-anywhere font-mono text-xs text-accent-fg/82">{result.target}</p>
-              <ul className="mt-5 divide-y divide-accent-fg/20 border-t border-accent-fg/20">
+            <motion.div
+              key={result.target}
+              initial={{ opacity: 0, y: reduced ? 0 : 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduced ? 0.14 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-4"
+            >
+              <p className="text-xs font-semibold">Last completed run</p>
+              <p className="mt-1 wrap-anywhere font-mono text-xs text-muted">{result.target}</p>
+              <ul className="mt-3 divide-y divide-line border-t border-line">
                 {result.checks.map((check) => (
                   <li key={check.id} className="flex items-start justify-between gap-2 py-3">
-                    <span className="min-w-0"><strong className="block text-sm">{websiteChecks.find((item) => item.id === check.id)?.label}</strong><span className="wrap-anywhere text-xs text-accent-fg/85">{check.details}</span></span>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-fg/30 px-2 py-1 text-xs font-semibold">
+                    <span className="min-w-0"><strong className="block text-sm">{websiteChecks.find((item) => item.id === check.id)?.label}</strong><span className="wrap-anywhere text-xs text-muted">{check.details}</span></span>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-elevated px-2 py-1 text-xs font-semibold">
                       {check.state === "passed" && <Check size={12} aria-hidden />} {labels[check.state]}
                     </span>
                   </li>
@@ -111,19 +125,14 @@ export function WebsiteChecks() {
               </ul>
             </motion.div>
           ) : (
-            <motion.div key="waiting" initial={false} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.15 }} className="mt-3">
-              <p role="status" className="text-sm leading-relaxed text-accent-fg/84">
-                {busy ? "Waiting for the page to respond…" : error ? "The browser could not complete this run." : "Your results will appear here after a run."}
-              </p>
-              <ul className="mt-5 divide-y divide-accent-fg/20 border-t border-accent-fg/20">
-                {websiteChecks.filter((check) => selected.includes(check.id)).map((check) => {
-                  const Icon = icons[check.id];
-                  return <li key={check.id} className="flex items-center gap-2 py-3 text-sm"><Icon size={15} aria-hidden /><span>{check.label}</span><span className="ml-auto text-xs text-accent-fg/80">{busy ? "Running" : "Selected"}</span></li>;
-                })}
-              </ul>
-            </motion.div>
+            <ul className="mt-4 divide-y divide-line border-t border-line">
+              {websiteChecks.filter((check) => selected.includes(check.id)).map((check) => {
+                const Icon = icons[check.id];
+                return <li key={check.id} className="flex items-center gap-2 py-3 text-sm"><Icon size={15} aria-hidden /><span>{check.label}</span><span className="ml-auto text-xs text-muted">{busy ? "Running" : "Selected"}</span></li>;
+              })}
+            </ul>
           )}
-        </AnimatePresence>
+        </div>
       </section>
     </div>
   );

@@ -2,16 +2,13 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ProductPreview } from "./product-preview";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export function HeroScene() {
+export function HeroScene({ children }: { children: React.ReactNode }) {
   const stage = useRef<HTMLElement>(null);
 
   useGSAP(() => {
@@ -27,14 +24,11 @@ export function HeroScene() {
   }, { scope: stage });
 
   return (
-    <figure className="launch-stage" ref={stage}>
+    <section id="how-it-works" className="launch-stage" aria-labelledby="walkthrough-title" ref={stage}>
       <div className="launch-stage-media" aria-hidden="true">
         <Image src="/graphite-shell.webp" className="launch-stage-image" alt="" fill sizes="(max-width: 1344px) 100vw, 1280px" preload />
       </div>
-      <div className="launch-stage-content">
-        <ProductPreview scene="scan" />
-        <Link className="launch-stage-link" href="/demo-report">Explore the sample report <ArrowUpRight size={16} aria-hidden /></Link>
-      </div>
-    </figure>
+      {children}
+    </section>
   );
 }

@@ -30,14 +30,12 @@ export default function Home() {
                 <p>Find security issues in your GitHub repo, review the fix, and test your release before it goes live.</p>
                 <div className="launch-actions">
                   <GithubConnect />
-                  <a href="#how-it-works" className="launch-text-link">See how it works <ArrowDown size={16} aria-hidden /></a>
+                  <a href="#how-it-works" className="launch-text-link">Explore the product <ArrowDown size={16} aria-hidden /></a>
                 </div>
               </div>
-              <HeroScene />
+              <HeroScene><ProductWalkthrough /></HeroScene>
             </div>
           </section>
-
-          <ProductWalkthrough />
 
           <section className="launch-control" aria-labelledby="control-title">
             <div className="launch-wrap launch-control-grid">

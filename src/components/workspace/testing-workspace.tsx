@@ -39,7 +39,7 @@ export function TestingWorkspace({ initialReport }: { initialReport: string }) {
               onClick={() => setActive(index)} onKeyDown={(event) => onKey(event, index)}
               className="relative isolate inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-muted outline-offset-2 aria-selected:text-foreground sm:px-4"
             >
-              {active === index && <motion.span layoutId="active-mode" className="absolute inset-0 -z-10 rounded-lg border border-line bg-surface shadow-xs"
+              {active === index && <motion.span layoutId={reduced ? undefined : "active-mode"} className="absolute inset-0 -z-10 rounded-lg border border-line bg-surface shadow-xs"
                 transition={{ duration: reduced ? 0 : 0.2, ease: "easeOut" }} />}
               <Icon size={16} aria-hidden /> {label}
             </button>
