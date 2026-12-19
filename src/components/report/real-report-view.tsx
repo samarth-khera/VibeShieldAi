@@ -525,9 +525,10 @@ export function RealReportView({ jobId }: { jobId: string }) {
         {job.repository.commitSha && !notScanned && (
           <div>
             <ReleaseChecksPanel key={job.id} jobId={job.id} repositoryUrl={job.repository.url} />
-            <Link href={`/testing?report=${job.id}`} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
-              Open in Testing
-            </Link>
+            <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold underline-offset-4">
+              <Link href={`/testing?report=${job.id}`} className="underline">Open in Testing</Link>
+              <Link href={`/launch-tools?report=${job.id}`} className="underline">Open Launch Tools</Link>
+            </div>
           </div>
         )}
 

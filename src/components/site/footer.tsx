@@ -16,6 +16,7 @@ export function Footer({ className }: { className?: string }) {
           <Link className="hover:underline" href="/about">About</Link>
           <Link className="hover:underline" href="/scan">Scan a repository</Link>
           <Link className="hover:underline" href="/testing">Testing</Link>
+          <Link className="hover:underline" href="/launch-tools">Launch tools</Link>
           <Link className="hover:underline" href="/demo-report">Sample report</Link>
           <a className="inline-flex items-center gap-1 hover:underline" href={REPO_URL} target="_blank" rel="noreferrer">
             GitHub repository <ArrowUpRight size={14} aria-hidden />

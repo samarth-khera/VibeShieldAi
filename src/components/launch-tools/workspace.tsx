@@ -1,0 +1,120 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowRight, ClipboardCheck, FileSearch, GitCompareArrows, SearchCode } from "lucide-react";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { Button } from "@/components/ui/button";
+import { reportIdFrom, useRecentScanIds } from "@/lib/recent-scans";
+import { fetchScan, type PublicScanJob } from "@/lib/scan-client";
+import { ChecklistTool } from "./checklist";
+import { DebugTool, DeployTool, FeatureTool } from "./repository-tools";
+import { field, muted, textLink } from "./shared";
+
+const tools = [
+  { label: "Tell Me What to Test", icon: ClipboardCheck, Panel: ChecklistTool },
+  { label: "Check a Feature", icon: FileSearch, Panel: FeatureTool },
+  { label: "Help Me Debug", icon: SearchCode, Panel: DebugTool },
+  { label: "Check My Deploy", icon: GitCompareArrows, Panel: DeployTool },
+];
+
+export function LaunchWorkspace({ initialReport }: { initialReport: string }) {
+  const [active, setActive] = useState(0);
+  const [reportId, setReportId] = useState(initialReport);
+  const [input, setInput] = useState(initialReport);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [selectionError, setSelectionError] = useState("");
+  const [selection, setSelection] = useState<{ id: string; job?: PublicScanJob; error?: string } | null>(null);
+  const recent = useRecentScanIds();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const id = useId();
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (!reportId) return;
+    let mounted = true;
+    void fetchScan(reportId).then(
+      (job) => { if (mounted) setSelection({ id: reportId, job }); },
+      (error: unknown) => { if (mounted) setSelection({ id: reportId, error: error instanceof Error ? error.message : "Could not open this report." }); },
+    );
+    return () => { mounted = false; };
+  }, [reportId, loadAttempt]);
+
+  const current = selection?.id === reportId ? selection : null;
+  const job = current?.job;
+  const canRun = Boolean(job?.viewer?.isOwner && job.repository.commitSha);
+
+  function choose(value: string) {
+    const parsed = reportIdFrom(value);
+    setSelectionError(parsed ? "" : "Enter a VibeShield report link or report ID.");
+    if (parsed) {
+      setInput(parsed);
+      setReportId(parsed);
+      setSelection(null);
+      setLoadAttempt((previous) => previous + 1);
+    }
+  }
+
+  function onKey(event: React.KeyboardEvent, index: number) {
+    const last = tools.length - 1;
+    const next = { ArrowLeft: index === 0 ? last : index - 1, ArrowRight: index === last ? 0 : index + 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setActive(next);
+    tabRefs.current[next]?.focus();
+  }
+
+  return (
+    <>
+      <LayoutGroup id={id}>
+        <div role="tablist" aria-label="Launch tools" className="mb-5 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-elevated p-1 lg:grid-cols-4">
+          {tools.map(({ label, icon: Icon }, index) => (
+            <button key={label} id={`${id}-tab-${index}`} type="button" role="tab"
+              aria-controls={`${id}-panel-${index}`} aria-selected={index === active} tabIndex={index === active ? 0 : -1}
+              ref={(node) => { tabRefs.current[index] = node; }}
+              onKeyDown={(event) => onKey(event, index)} onClick={() => setActive(index)}
+              className="relative isolate flex min-h-12 cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm font-semibold text-muted aria-selected:text-foreground sm:px-4">
+              {index === active && <motion.span layoutId={reduced ? undefined : "launch-tool"} aria-hidden
+                className="absolute inset-0 -z-10 rounded-xl border border-line bg-surface shadow-xs" transition={{ duration: 0.2, ease: "easeOut" }} />}
+              <Icon size={17} className="shrink-0" aria-hidden />{label}
+            </button>
+          ))}
+        </div>
+      </LayoutGroup>
+
+      <section aria-labelledby={`${id}-repo`} className="mb-5 rounded-2xl border border-line bg-surface px-5 py-4 sm:px-7">
+        <h2 id={`${id}-repo`} className="text-base font-semibold">Repository report</h2>
+        <p className={muted}>Open a report from a scan you started to use GitHub evidence or tailor a checklist with AI.</p>
+        <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); choose(input); }}>
+          <label className="min-w-40 flex-1 text-sm font-semibold">Report link or ID
+            <input className={`block ${field}`} value={input} onChange={(event) => setInput(event.target.value)} placeholder="/report/…" maxLength={240} />
+          </label>
+          <Button type="submit" size="lg" variant="secondary">Open report <ArrowRight size={15} aria-hidden /></Button>
+          {recent.length > 0 && <label className="min-w-36 flex-1 text-sm font-semibold">Recent reports
+            <select className={`block ${field}`} value={recent.includes(reportId) ? reportId : ""} onChange={(event) => choose(event.target.value)}>
+              <option disabled value="">Choose a report</option>
+              {recent.map((item) => <option key={item} value={item}>Report {item.slice(0, 8)}</option>)}
+            </select>
+          </label>}
+        </form>
+        {(selectionError || current?.error) && <p role="alert" className="mt-2 text-sm text-sev-critical">{selectionError || current?.error}</p>}
+        {reportId && !current && <p role="status" className={`mt-2 ${muted}`}>Loading the report…</p>}
+        {job && <p role="status" className={`mt-2 wrap-anywhere ${muted}`}>
+          <Link href={`/report/${reportId}`} className={textLink}>{job.repository.owner}/{job.repository.name}</Link>
+          {job.repository.commitSha && ` · ${job.repository.commitSha.slice(0, 8)}`}
+          {!job.viewer?.isOwner ? " · Open this in the browser that started the scan to run tools." :
+            !job.repository.commitSha ? " · Wait for the scan to identify a commit." : ""}
+        </p>}
+        {!reportId && <Link className={`mt-2 inline-flex min-h-9 items-center text-sm ${textLink}`} href="/scan">Start a repository scan</Link>}
+      </section>
+
+      {tools.map(({ Panel }, index) => (
+        <div key={index} role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={active !== index}>
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)]">
+            <Panel key={reportId} reportId={reportId} canRun={canRun} />
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}

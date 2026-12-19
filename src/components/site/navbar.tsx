@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, FileText, ScanLine, Workflow } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, FileText, ScanLine, Workflow } from "lucide-react";
 import { Logo } from "./logo";
 import { cn } from "@/lib/utils";
 
@@ -7,6 +7,7 @@ const links = [
   { href: "/scan", label: "Scan", icon: ScanLine },
   { href: "/testing", label: "Testing", icon: Workflow },
   { href: "/reports", label: "Reports", icon: FileText },
+  { href: "/launch-tools", label: "Launch tools", icon: ClipboardCheck },
 ] as const;
 
 export type WorkspaceRoute = (typeof links)[number]["href"];

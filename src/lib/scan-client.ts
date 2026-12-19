@@ -1,3 +1,4 @@
+import type { LaunchRequest } from "./launch-tools";
 import type { ReleaseChecks } from "./release-checks";
 import type { GithubDirectory, GithubRepositoryPage } from "./github-directory";
 export type ScanStatus =
@@ -571,3 +572,11 @@ export const createRemediationPr = (jobId: string, remediationId: string, approv
   );
 
 
+
+export function runLaunchTool<T>(reportId: string, body: LaunchRequest): Promise<T> {
+  return request<T>(`/api/scans/${encodeURIComponent(reportId)}/launch-tools`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}

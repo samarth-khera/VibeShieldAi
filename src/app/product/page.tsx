@@ -65,7 +65,10 @@ export default function ProductPage() {
           <div>
             <h2 className="story-heading" id="product-checks">Check a release in two ways.</h2>
             <p>Run a smoke check against a deployed page, or check what GitHub CI reported for your scanned commit.</p>
-            <StoryLink href="/testing">Open the Testing workspace</StoryLink>
+            <div className="story-actions mt-3">
+              <StoryLink href="/launch-tools">Explore Launch Tools</StoryLink>
+              <StoryLink href="/testing">Open the Testing workspace</StoryLink>
+            </div>
           </div>
           <dl className="story-definitions">
             <div><dt>Website checks</dt><dd>Choose HTTPS response, HTML content type, visible security headers, and single-request timing. Your browser must be able to read the target’s response.</dd></div>
