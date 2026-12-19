@@ -7,7 +7,7 @@ const grotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["lat
 const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "VibeShield AI — Know what you’re shipping",
+  title: "VibeShield AI — Ship with proof",
   description:
     "Scan GitHub repositories for security issues, review AI fixes, and inspect release checks before deploying.",
 };

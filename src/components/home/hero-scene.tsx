@@ -1,32 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
 import Image from "next/image";
-import { Pause, Play } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 
-export function HeroScene() {
-  const [paused, setPaused] = useState(false);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+export function HeroScene({ children }: { children: React.ReactNode }) {
+  const stage = useRef<HTMLElement>(null);
+
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    media.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(".launch-stage-image", { scale: 1.11 }, {
+        scale: 1,
+        ease: "none",
+        scrollTrigger: { trigger: stage.current, start: "top 90%", end: "bottom 65%", scrub: 0.8 },
+      });
+    });
+    return () => media.revert();
+  }, { scope: stage });
 
   return (
-    <>
-      <div className="release-hero-media" data-paused={paused} aria-hidden="true">
-        <Image
-          src="/release-night.webp"
-          alt=""
-          fill
-          sizes="100vw"
-          preload
-          className="release-hero-image"
-        />
+    <section id="how-it-works" className="launch-stage" aria-labelledby="walkthrough-title" ref={stage}>
+      <div className="launch-stage-media" aria-hidden="true">
+        <Image src="/graphite-shell.webp" className="launch-stage-image" alt="" fill sizes="(max-width: 1344px) 100vw, 1280px" preload />
       </div>
-      <button
-        className="release-motion-toggle"
-        type="button"
-        onClick={() => setPaused(!paused)}
-        aria-label={paused ? "Play background animation" : "Pause background animation"}
-      >
-        {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
-      </button>
-    </>
+      {children}
+    </section>
   );
 }

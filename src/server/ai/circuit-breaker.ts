@@ -211,7 +211,7 @@ export async function recordAiRequest(
     clientIpHash: string;
     scanJobId?: string;
     findingId?: string;
-    action: "explain" | "remediation";
+    action: "explain" | "remediation" | "checklist";
     success: boolean;
   },
   deps?: { prisma?: PrismaClient }
