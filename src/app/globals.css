@@ -11,7 +11,9 @@
   --foreground-muted: #5b574d;
   --border-subtle: #221b141c;
   --border-bright: #221b143b;
-  --accent: #292720;
+  --accent: #272820;
+  --brand-lime: #dceba9;
+  --brand-lime-hover: #e8f3c5;
   --accent-hover: #48433a;
   --accent-glow: #29272038;
   --accent-glow-subtle: #29272012;
@@ -35,6 +37,7 @@
   --color-line: var(--border-subtle);
   --color-line-bright: var(--border-bright);
   --color-accent: var(--accent);
+  --color-brand-lime: var(--brand-lime);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-foreground);
   --color-violet: var(--violet-accent);

@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, GitPullRequest, ScanLine, Workflow } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, GitPullRequest, ScanLine, Workflow } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { ProductPreview } from "./product-preview";
 
@@ -12,7 +12,7 @@ const steps = [
     icon: ScanLine,
     label: "Scan",
     title: "See what needs attention.",
-    text: "Bring exposed secrets, risky code patterns, and vulnerable dependencies into one report.",
+    text: "Find exposed credentials, risky code, and vulnerable dependencies for the commit you scanned.",
     link: "Open Scan",
     href: "/scan",
   },
@@ -21,18 +21,27 @@ const steps = [
     icon: GitPullRequest,
     label: "Review a fix",
     title: "Know what the patch changes.",
-    text: "Read the proposed diff and compare the findings before and after the security rescan.",
+    text: "Compare the proposed diff and review the findings before and after the verification scan.",
     link: "See a sample report",
     href: "/demo-report",
   },
   {
     scene: "test",
     icon: Workflow,
-    label: "Test",
-    title: "Check your release.",
-    text: "Run website checks and see the GitHub CI results for the commit you scanned.",
+    label: "Release checks",
+    title: "Check the release evidence.",
+    text: "Look at the staging page and review GitHub CI checks for the commit in your report.",
     link: "Open Testing",
     href: "/testing",
+  },
+  {
+    scene: "plan",
+    icon: ClipboardCheck,
+    label: "Plan tests",
+    title: "Know what to test next.",
+    text: "Describe a feature and get a checklist you can run, mark, and download.",
+    link: "Build a checklist",
+    href: "/launch-tools?tool=checklist",
   },
 ] as const;
 
@@ -48,7 +57,7 @@ function PreviewSlide({ step, reduced, direction }: { step: Step; reduced: boole
       aria-hidden={!present || undefined}
       inert={!present}
       variants={{
-        enter: (direction: number) => ({ opacity: 0, x: reduced ? 0 : direction * 24 }),
+        enter: (travel: number) => ({ opacity: 0, x: reduced ? 0 : travel * 18 }),
         show: {
           opacity: 1,
           x: 0,
@@ -58,9 +67,9 @@ function PreviewSlide({ step, reduced, direction }: { step: Step; reduced: boole
             opacity: { duration: reduced ? 0.14 : 0.2, ease: "easeInOut" },
           },
         },
-        exit: (direction: number) => ({
+        exit: (travel: number) => ({
           opacity: 0,
-          x: reduced ? 0 : -direction * 16,
+          x: reduced ? 0 : -travel * 12,
           transition: {
             duration: 0.16,
             ease: [0.55, 0, 1, 0.45],
@@ -76,10 +85,12 @@ function PreviewSlide({ step, reduced, direction }: { step: Step; reduced: boole
         <h3>{step.title}</h3>
         <p>{step.text}</p>
         <Link href={step.href} className="launch-text-link">
-          {step.link} <ArrowRight size={16} aria-hidden />
+          {step.link} <ArrowUpRight size={16} aria-hidden />
         </Link>
       </div>
-      <ProductPreview scene={step.scene} />
+      <div className="launch-preview-stack">
+        <ProductPreview scene={step.scene} />
+      </div>
     </motion.div>
   );
 }
@@ -112,24 +123,26 @@ export function ProductWalkthrough() {
 
   return (
     <>
-      <h2 id="walkthrough-title" className="sr-only">From repo to release</h2>
-      <div className="launch-tabs" role="tablist" aria-label="Product walkthrough">
-        {steps.map(({ icon: Icon, label }, index) => (
-          <button
-            key={label}
-            ref={(node) => { tabs.current[index] = node; }}
-            type="button"
-            role="tab"
-            aria-selected={index === active}
-            aria-controls={`${id}-panel`}
-            id={`${id}-tab-${index}`}
-            tabIndex={index === active ? 0 : -1}
-            onClick={() => choose(index)}
-            onKeyDown={(event) => onKey(event, index)}
-          >
-            <Icon size={17} aria-hidden /> {label}
-          </button>
-        ))}
+      <div className="launch-console-bar">
+        <h2 id="walkthrough-title"><Workflow size={17} aria-hidden /> Release walkthrough</h2>
+        <div className="launch-tabs" role="tablist" aria-label="Release workflow">
+          {steps.map(({ icon: Icon, label }, index) => (
+            <button
+              key={label}
+              ref={(node) => { tabs.current[index] = node; }}
+              type="button"
+              role="tab"
+              aria-selected={index === active}
+              aria-controls={`${id}-panel`}
+              id={`${id}-tab-${index}`}
+              tabIndex={index === active ? 0 : -1}
+              onClick={() => choose(index)}
+              onKeyDown={(event) => onKey(event, index)}
+            >
+              <Icon size={16} aria-hidden /> {label}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="launch-story-panel" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`}>
         <AnimatePresence initial={false} custom={direction}>

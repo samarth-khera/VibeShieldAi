@@ -24,7 +24,7 @@ export function Navbar({ activeRoute }: { activeRoute: WorkspaceRoute }) {
               <li key={href}>
                 <Link href={href} aria-current={active ? "page" : undefined} className={cn(
                   "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors sm:px-4",
-                  active ? "bg-accent text-accent-fg" : "text-muted hover:bg-elevated hover:text-foreground",
+                  active ? "bg-brand-lime text-foreground" : "text-muted hover:bg-elevated hover:text-foreground",
                 )}><Icon size={16} aria-hidden /> {label}</Link>
               </li>
             );
