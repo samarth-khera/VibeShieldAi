@@ -1,8 +1,8 @@
-import { Brackets, Check, CircleAlert, FileDiff, GitBranch, GitPullRequest, Globe, KeyRound, Package, ShieldCheck } from "lucide-react";
+import { Brackets, Check, CircleAlert, ClipboardCheck, FileDiff, GitBranch, GitPullRequest, Globe, KeyRound, ListChecks, Package, RotateCcw, ShieldCheck } from "lucide-react";
 
-export type PreviewScene = "scan" | "fix" | "test";
+export type PreviewScene = "scan" | "fix" | "test" | "plan";
 
-const previewTitles = { scan: "Repository scan", fix: "Fix review", test: "Release checks" } as const;
+const previewTitles = { scan: "Repository scan", fix: "Fix review", test: "Release checks", plan: "Test checklist" } as const;
 
 function ScanPreview() {
   return (
@@ -56,6 +56,22 @@ function TestPreview() {
   );
 }
 
+function PlanPreview() {
+  return (
+    <>
+      <div className="preview-main-heading">
+        <div><p>AI-tailored checklist</p><p className="preview-title">Save profile changes</p></div>
+        <span className="preview-tag preview-tag-success"><ClipboardCheck size={13} aria-hidden /> 3 checks</span>
+      </div>
+      <ul className="preview-rows">
+        <li><Check aria-hidden /><span>Save valid profile details</span><strong>Passed</strong></li>
+        <li><RotateCcw aria-hidden /><span>Confirm changes after refresh</span><strong>Not run</strong></li>
+        <li><ListChecks aria-hidden /><span>Verify duplicate submissions</span><strong>Not run</strong></li>
+      </ul>
+    </>
+  );
+}
+
 export function ProductPreview({ scene }: { scene: PreviewScene }) {
   return (
     <div className="product-preview" role="group" aria-label={`Example ${previewTitles[scene].toLowerCase()}`}>
@@ -64,7 +80,7 @@ export function ProductPreview({ scene }: { scene: PreviewScene }) {
         <span className="preview-example">Example</span>
       </div>
       <div className="preview-body">
-        {scene === "scan" ? <ScanPreview /> : scene === "fix" ? <FixPreview /> : <TestPreview />}
+        {scene === "scan" ? <ScanPreview /> : scene === "fix" ? <FixPreview /> : scene === "plan" ? <PlanPreview /> : <TestPreview />}
       </div>
     </div>
   );

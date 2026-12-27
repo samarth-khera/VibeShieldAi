@@ -14,10 +14,11 @@ export function HeroScene({ children }: { children: React.ReactNode }) {
   useGSAP(() => {
     const media = gsap.matchMedia();
     media.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-      gsap.fromTo(".launch-stage-image", { scale: 1.11 }, {
-        scale: 1,
+      gsap.fromTo(".launch-stage-image", { scale: 1.02, yPercent: -2 }, {
+        scale: 1.13,
+        yPercent: 4,
         ease: "none",
-        scrollTrigger: { trigger: stage.current, start: "top 90%", end: "bottom 65%", scrub: 0.8 },
+        scrollTrigger: { trigger: stage.current, start: "top 88%", end: "bottom 40%", scrub: 0.65 },
       });
     });
     return () => media.revert();

@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, ClipboardCheck, FileSearch, GitCompareArrows, SearchCode } from "lucide-react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import type { LaunchMode } from "@/lib/launch-tools";
 import { reportIdFrom, useRecentScanIds } from "@/lib/recent-scans";
 import { fetchScan, type PublicScanJob } from "@/lib/scan-client";
 import { ChecklistTool } from "./checklist";
@@ -12,14 +13,14 @@ import { DebugTool, DeployTool, FeatureTool } from "./repository-tools";
 import { field, muted, textLink } from "./shared";
 
 const tools = [
-  { label: "Tell Me What to Test", icon: ClipboardCheck, Panel: ChecklistTool },
-  { label: "Check a Feature", icon: FileSearch, Panel: FeatureTool },
-  { label: "Help Me Debug", icon: SearchCode, Panel: DebugTool },
-  { label: "Check My Deploy", icon: GitCompareArrows, Panel: DeployTool },
+  { mode: "checklist", label: "Tell Me What to Test", icon: ClipboardCheck, Panel: ChecklistTool },
+  { mode: "feature", label: "Check a Feature", icon: FileSearch, Panel: FeatureTool },
+  { mode: "debug", label: "Help Me Debug", icon: SearchCode, Panel: DebugTool },
+  { mode: "deploy", label: "Check My Deploy", icon: GitCompareArrows, Panel: DeployTool },
 ];
 
-export function LaunchWorkspace({ initialReport }: { initialReport: string }) {
-  const [active, setActive] = useState(0);
+export function LaunchWorkspace({ initialReport, initialMode = "checklist" }: { initialReport: string; initialMode?: LaunchMode }) {
+  const [active, setActive] = useState(() => Math.max(0, tools.findIndex(({ mode }) => mode === initialMode)));
   const [reportId, setReportId] = useState(initialReport);
   const [input, setInput] = useState(initialReport);
   const [loadAttempt, setLoadAttempt] = useState(0);

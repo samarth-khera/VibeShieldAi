@@ -1,4 +1,5 @@
 .story-nav .story-nav-scan { justify-self: end; }
+.story-nav .launch-nav-links { gap: clamp(.7rem, 2.3vw, 2.1rem); }
 .story-nav .launch-nav-links a[aria-current="page"] { color: #171613; font-weight: 710; text-decoration: underline; }
 
 .story-section { padding-block: clamp(3.65rem, 7vw, 7rem); }
@@ -16,7 +17,8 @@
 .story-centered, .story-hero-grid { align-items: center; }
 .story-hero { padding-block: clamp(4rem, 8vw, 8rem); }
 .story-heading, .story-title {
-  font-weight: 655;
+  font-family: var(--font-display);
+  font-weight: 700;
   line-height: .98;
   letter-spacing: -.075em;
   text-wrap: balance;
@@ -104,16 +106,16 @@
 .story-question > p { max-width: 35rem; padding: 0 2rem 1.15rem 0; color: var(--launch-muted); line-height: 1.58; }
 .story-question[open] > p { animation: story-answer-in 230ms var(--ease-luxury) backwards; }
 
-.story-start { padding-block: clamp(3.5rem, 6.5vw, 6.2rem); background: #e9e4d8; }
+.story-start { padding-block: clamp(3.5rem, 6.5vw, 6.2rem); background: #e7ecd7; }
 .story-start-inner { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1.4rem 3rem; }
 .story-start .story-heading { max-width: 18ch; }
 .story-start .release-github-button { flex-shrink: 0; }
 
 @keyframes story-answer-in { from { opacity: 0; } to { opacity: 1; } }
 
-@media (max-width: 760px) {
+@media (max-width: 800px) {
   .launch-nav.story-nav { grid-template-columns: 1fr auto; gap: .15rem .6rem; padding-block: .6rem .25rem; }
-  .story-nav .launch-nav-links { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: space-between; justify-self: stretch; gap: .4rem; }
+  .story-nav .launch-nav-links { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: space-between; justify-self: stretch; gap: .35rem; flex-wrap: wrap; }
   .story-nav .launch-nav-links a { font-size: clamp(.72rem, 2.5vw, .88rem); white-space: nowrap; }
   .story-split, .story-card-grid, .story-steps li { grid-template-columns: minmax(0, 1fr); }
   .story-steps li { gap: .85rem; }

@@ -9,9 +9,9 @@ import "@/app/story.css";
 const links = [
   { href: "/product", label: "Product" },
   { href: "/how-it-works", label: "How it works" },
-  { href: "/about", label: "About" },
+  { href: "/launch-tools", label: "Launch tools" },
   { href: "/testing", label: "Testing" },
-  { href: "/reports", label: "Reports" },
+  { href: "/about", label: "About" },
 ] as const;
 
 export function MarketingShell({ route, children }: { route: string; children: React.ReactNode }) {
@@ -29,7 +29,7 @@ export function MarketingShell({ route, children }: { route: string; children: R
         </nav>
       </header>
       <StoryMotion>{children}</StoryMotion>
-      <Footer className="mt-0" />
+      <Footer className="mt-0" marketing />
     </>
   );
 }
