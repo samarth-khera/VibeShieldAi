@@ -47,7 +47,7 @@ const steps = [
 
 type Step = (typeof steps)[number];
 
-function PreviewSlide({ step, reduced, direction }: { step: Step; reduced: boolean; direction: number }) {
+function PreviewSlide({ step, immediate = false, direction }: { step: Step; immediate?: boolean; direction: number }) {
   const present = useIsPresent();
 
   return (
@@ -57,19 +57,19 @@ function PreviewSlide({ step, reduced, direction }: { step: Step; reduced: boole
       aria-hidden={!present || undefined}
       inert={!present}
       variants={{
-        enter: (travel: number) => ({ opacity: 0, x: reduced ? 0 : travel * 18 }),
+        enter: (travel: number) => ({ opacity: 0, x: travel * 18 }),
         show: {
           opacity: 1,
           x: 0,
           transition: {
             duration: 0.24,
             ease: [0.22, 1, 0.36, 1],
-            opacity: { duration: reduced ? 0.14 : 0.2, ease: "easeInOut" },
+            opacity: { duration: 0.2, ease: "easeInOut" },
           },
         },
         exit: (travel: number) => ({
           opacity: 0,
-          x: reduced ? 0 : -travel * 12,
+          x: -travel * 12,
           transition: {
             duration: 0.16,
             ease: [0.55, 0, 1, 0.45],
@@ -77,12 +77,12 @@ function PreviewSlide({ step, reduced, direction }: { step: Step; reduced: boole
           },
         }),
       }}
-      initial="enter"
+      initial={immediate ? false : "enter"}
       animate="show"
       exit="exit"
     >
       <div className="launch-slide-copy">
-        <h3>{step.title}</h3>
+        <h4>{step.title}</h4>
         <p>{step.text}</p>
         <Link href={step.href} className="launch-text-link">
           {step.link} <ArrowUpRight size={16} aria-hidden />
@@ -98,12 +98,14 @@ function PreviewSlide({ step, reduced, direction }: { step: Step; reduced: boole
 export function ProductWalkthrough() {
   const [active, setActive] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [keyboard, setKeyboard] = useState(false);
   const reduced = useReducedMotion() === true;
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
 
-  function choose(index: number) {
+  function choose(index: number, fromKeyboard: boolean) {
     if (index === active) return;
+    setKeyboard(fromKeyboard);
     setDirection(index > active ? 1 : -1);
     setActive(index);
   }
@@ -117,14 +119,14 @@ export function ProductWalkthrough() {
     }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    choose(next);
+    choose(next, true);
     tabs.current[next]?.focus();
   }
 
   return (
     <>
       <div className="launch-console-bar">
-        <h2 id="walkthrough-title"><Workflow size={17} aria-hidden /> Release walkthrough</h2>
+        <h3 id="walkthrough-title"><Workflow size={17} aria-hidden /> Release walkthrough</h3>
         <div className="launch-tabs" role="tablist" aria-label="Release workflow">
           {steps.map(({ icon: Icon, label }, index) => (
             <button
@@ -136,7 +138,7 @@ export function ProductWalkthrough() {
               aria-controls={`${id}-panel`}
               id={`${id}-tab-${index}`}
               tabIndex={index === active ? 0 : -1}
-              onClick={() => choose(index)}
+              onClick={(event) => choose(index, event.detail === 0)}
               onKeyDown={(event) => onKey(event, index)}
             >
               <Icon size={16} aria-hidden /> {label}
@@ -145,9 +147,13 @@ export function ProductWalkthrough() {
         </div>
       </div>
       <div className="launch-story-panel" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`}>
-        <AnimatePresence initial={false} custom={direction}>
-          <PreviewSlide key={steps[active].scene} step={steps[active]} reduced={reduced} direction={direction} />
-        </AnimatePresence>
+        {reduced || keyboard ? (
+          <PreviewSlide key={steps[active].scene} step={steps[active]} immediate direction={direction} />
+        ) : (
+          <AnimatePresence initial={false} custom={direction}>
+            <PreviewSlide key={steps[active].scene} step={steps[active]} direction={direction} />
+          </AnimatePresence>
+        )}
       </div>
     </>
   );

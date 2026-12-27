@@ -51,9 +51,9 @@ export function WebsiteChecks() {
         <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">Choose checks for one deployed page. VibeShield reads the response in your browser.</p>
         <form onSubmit={(event) => void run(event)} className="mt-6">
           <label className="text-sm font-semibold" htmlFor={`${id}-url`}>Website URL</label>
-          <div className="mt-2 flex items-center gap-2 rounded-xl border border-line-bright bg-background px-3 focus-within:border-accent">
+          <div className="mt-2 flex items-center gap-2 rounded-xl border border-line-bright bg-background px-3 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
             <Globe size={18} className="shrink-0 text-muted" aria-hidden />
-            <input id={`${id}-url`} type="url" required maxLength={500} value={url} disabled={busy}
+            <input id={`${id}-url`} type="url" autoComplete="url" spellCheck={false} required maxLength={500} value={url} disabled={busy}
               onChange={(event) => { setUrl(event.target.value); setAuthorized(false); setError(null); }}
               placeholder="https://staging.yoursite.com"
               className="min-h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted/70 sm:text-sm"
@@ -61,7 +61,7 @@ export function WebsiteChecks() {
           </div>
           {error && <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-sev-critical">{error}</p>}
 
-          <fieldset className="mt-6 grid gap-2 sm:grid-cols-2" disabled={busy}>
+          <fieldset className="mt-5 grid gap-2 sm:grid-cols-2" disabled={busy}>
             <legend className="mb-2 text-sm font-semibold">Choose checks</legend>
             {websiteChecks.map((check) => {
               const Icon = icons[check.id];
@@ -82,33 +82,36 @@ export function WebsiteChecks() {
               </label>
             )}
           </fieldset>
-          <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted">
+          <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted">
             <input type="checkbox" checked={authorized} disabled={busy} onChange={(event) => setAuthorized(event.target.checked)} className="shrink-0 accent-accent" />
             I own this site or have permission to run these checks.
           </label>
-          <Button type="submit" size="lg" disabled={!url || !authorized || !selected.length || busy} className="mt-3 max-sm:w-full">
-            {busy ? <><Loader2 className="size-4 animate-spin" aria-hidden /> Running checks…</> : <>Run website checks <ArrowRight size={16} aria-hidden /></>}
-          </Button>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button type="submit" size="lg" disabled={!url || !authorized || !selected.length || busy} className="max-sm:w-full">
+              {busy ? <><Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> Running checks…</> : <>Run website checks <ArrowRight size={16} aria-hidden /></>}
+            </Button>
+            <p className="text-sm tabular-nums text-muted">{selected.length} of {websiteChecks.length} checks selected</p>
+          </div>
         </form>
         <details className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-muted">
-          <summary className="cursor-pointer py-1 font-medium text-foreground">Set up a staging site</summary>
+          <summary className="min-h-11 cursor-pointer py-3 font-medium text-foreground">Set up a staging site</summary>
           <p className="mt-2">Allow the VibeShield origin in your staging site’s CORS settings. Allow GET and the <code>X-VibeShield-Test</code> request header. Expose the security response headers for the header check. Use the final URL after any redirects.</p>
         </details>
       </section>
 
-      <section aria-labelledby={`${id}-results`} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
+      <section aria-labelledby={`${id}-results`} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface lg:sticky lg:top-24">
         <div className="flex items-center justify-between gap-3 bg-accent px-5 py-4 text-accent-fg sm:px-7">
           <h2 id={`${id}-results`} className="text-xl font-semibold tracking-tight">Test output</h2>
-          <Activity size={19} className="text-accent-fg/85" aria-hidden />
+          <Activity size={19} className="text-brand-lime" aria-hidden />
         </div>
         <div className="px-5 py-5 sm:px-7 sm:py-6">
           <p role="status" className="text-sm leading-relaxed text-muted">{outputStatus}</p>
           {result ? (
             <motion.div
               key={result.target}
-              initial={{ opacity: 0, y: reduced ? 0 : 6 }}
+              initial={reduced ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduced ? 0.14 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="mt-4"
             >
               <p className="text-xs font-semibold">Last completed run</p>

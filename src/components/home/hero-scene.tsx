@@ -27,7 +27,7 @@ export function HeroScene({ children }: { children: React.ReactNode }) {
   return (
     <section id="how-it-works" className="launch-stage" aria-labelledby="walkthrough-title" ref={stage}>
       <div className="launch-stage-media" aria-hidden="true">
-        <Image src="/graphite-shell.webp" className="launch-stage-image" alt="" fill sizes="(max-width: 1344px) 100vw, 1280px" preload />
+        <Image src="/graphite-shell.webp" className="launch-stage-image" alt="" fill sizes="(max-width: 1344px) 100vw, 1280px" />
       </div>
       {children}
     </section>

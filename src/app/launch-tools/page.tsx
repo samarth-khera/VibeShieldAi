@@ -20,7 +20,7 @@ async function ToolsContent({ query }: { query: Promise<ToolsQuery> }) {
 
 export default function LaunchToolsPage({ searchParams }: { searchParams: Promise<ToolsQuery> }) {
   return (
-    <WorkspacePage route="/launch-tools" title="Know what to check." description="Plan practical tests for a feature, inspect what its code does, diagnose an error, or see which commit was deployed.">
+    <WorkspacePage route="/launch-tools" compact title="Launch Tools" description="Plan feature tests, trace behavior to the code, investigate an error, or compare deployed commits.">
       <Suspense fallback={<p role="status" className="text-sm text-muted">Loading launch tools…</p>}>
         <ToolsContent query={searchParams} />
       </Suspense>

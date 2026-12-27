@@ -14,3 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Do not add AI attribution footers to PR descriptions.
 - Use the configured Git identity for commit author and committer fields.
 - Never alter actual human authorship or misrepresent who authored the work.
+
+## Product interface
+
+Read [DESIGN.md](./DESIGN.md) before changing a public page or a product workspace. Follow the existing route and component conventions, and verify the main action in a browser at desktop and mobile widths.

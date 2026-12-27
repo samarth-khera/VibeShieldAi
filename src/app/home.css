@@ -76,8 +76,8 @@
   border-bottom: 1px solid #ffffff28;
   background: #21241c;
 }
-.launch-console-bar h2 { display: flex; align-items: center; gap: .55rem; font-size: .9rem; font-weight: 650; }
-.launch-console-bar h2 svg { flex: none; color: var(--brand-lime); }
+.launch-console-bar h3 { display: flex; align-items: center; gap: .55rem; font-size: .9rem; font-weight: 650; }
+.launch-console-bar h3 svg { flex: none; color: var(--brand-lime); }
 
 .product-preview {
   min-width: 0;
@@ -162,7 +162,7 @@
   padding: clamp(1.4rem, 4.15vw, 3.7rem);
 }
 .launch-story-slide[aria-hidden="true"] { pointer-events: none; }
-.launch-slide-copy h3 {
+.launch-slide-copy h4 {
   max-width: 13ch;
   font-family: var(--font-display);
   font-size: clamp(2.2rem, 4.1vw, 3.95rem);
@@ -217,7 +217,7 @@
   .launch-stage-image { object-position: 77% 70%; }
   .launch-stage-media::after { background: linear-gradient(#1c1e17f8 8%, #1c1e17d2 48%, #1c1e1780); }
   .launch-story-slide { align-content: start; align-items: start; min-height: 27rem; gap: 1.1rem; }
-  .launch-slide-copy h3 { max-width: 17ch; }
+  .launch-slide-copy h4 { max-width: 17ch; }
 }
 @media (max-width: 620px) {
   .launch-hero { padding-top: 2.15rem; }
@@ -225,7 +225,7 @@
   .launch-console-bar { align-items: stretch; flex-direction: column; gap: .5rem; }
   .launch-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .launch-tabs button { justify-content: flex-start; }
-  .launch-slide-copy h3 { font-size: clamp(1.9rem, 8vw, 2.25rem); }
+  .launch-slide-copy h4 { font-size: clamp(1.9rem, 8vw, 2.25rem); }
   .launch-slide-copy p { margin-block: .7rem .3rem; }
 }
 @media (max-width: 419px) {

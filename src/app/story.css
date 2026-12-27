@@ -1,6 +1,10 @@
-.story-nav .story-nav-scan { justify-self: end; }
+.launch-topbar:has(.story-nav) { color: #f8f6f0; background: #121411; border-bottom-color: #eaebdb27; }
+.story-nav .story-nav-scan { justify-self: end; color: #181b11; background: var(--brand-lime); border-color: transparent; }
+.story-nav .story-nav-scan:hover { background: var(--brand-lime-hover); }
+.story-nav .launch-nav-links a { color: #dcded0; }
+.story-nav a:focus-visible { outline-color: var(--brand-lime); }
 .story-nav .launch-nav-links { gap: clamp(.7rem, 2.3vw, 2.1rem); }
-.story-nav .launch-nav-links a[aria-current="page"] { color: #171613; font-weight: 710; text-decoration: underline; }
+.story-nav .launch-nav-links a:hover, .story-nav .launch-nav-links a[aria-current="page"] { color: #fffdf4; font-weight: 710; text-decoration: underline; }
 
 .story-section { padding-block: clamp(3.65rem, 7vw, 7rem); }
 .story-section[id], .story-steps li[id] { scroll-margin-top: 1.35rem; }
