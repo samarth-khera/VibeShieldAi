@@ -13,17 +13,17 @@ const scenes = [
   {
     label: "Repository scan", icon: ScanLine, headline: "2 findings to review",
     rows: [["Dependencies", "1 finding"], ["Secrets", "1 finding"], ["Code patterns", "Passed"]],
-    note: "Findings tied to the scanned commit",
+    note: "Findings tied to the scanned commit", look: { scale: 1, x: 0, y: 0 },
   },
   {
     label: "Patch review", icon: GitPullRequest, headline: "Patch verified",
     rows: [["Diff", "Reviewed"], ["Rescan", "Finding cleared"], ["Pull request", "Not opened"]],
-    note: "You choose whether to open a pull request",
+    note: "You choose whether to open a pull request", look: { scale: 1.13, x: 14, y: 13 },
   },
   {
     label: "Release checklist", icon: ClipboardCheck, headline: "Save profile changes",
     rows: [["Submit valid details", "Passed"], ["Check after refresh", "Not run"], ["Try a failed request", "Not run"]],
-    note: "Mark the outcome of each check you run",
+    note: "Mark the outcome of each check you run", look: { scale: 1.07, x: -16, y: 7 },
   },
 ] as const;
 
@@ -61,6 +61,7 @@ export function HeroReel() {
   const reduced = useReducedMotion() === true;
   const visible = useInView(reel, { amount: 0.3 });
   const rotating = visible && !reduced && !paused && !hovered && !focused;
+  const SceneIcon = scenes[index].icon;
 
   useEffect(() => {
     if (!rotating) return;
@@ -99,12 +100,24 @@ export function HeroReel() {
   }
 
   return (
-    <section className="field-reel" aria-labelledby={label} ref={reel}
+    <section className="field-reel" data-scene={index} aria-labelledby={label} ref={reel}
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
       <div className="field-reel-art" ref={art} aria-hidden="true">
-        <Image src="/release-lab.webp" alt="" fill sizes="(max-width: 860px) 93vw, 614px" preload />
+        <motion.div className="field-reel-image" initial={false}
+          animate={reduced ? { scale: 1, x: 0, y: 0 } : scenes[index].look}
+          transition={{ duration: reduced ? 0 : .62, ease: [.22, 1, .36, 1] }}>
+          <Image src="/release-lab.webp" alt="" fill sizes="(max-width: 860px) 93vw, 614px" preload />
+        </motion.div>
+      </div>
+      <div className="field-reel-emblems" aria-hidden="true">
+        <AnimatePresence initial={false}>
+          <motion.span key={index} initial={{ opacity: 0, scale: reduced ? 1 : .84 }}
+            animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? .12 : .23 }}>
+            <SceneIcon size={36} strokeWidth={1.4} />
+          </motion.span>
+        </AnimatePresence>
       </div>
       <header className="field-reel-header">
         <h2 id={label}><GitBranch size={15} aria-hidden /> demo / storefront</h2><span>Example</span>

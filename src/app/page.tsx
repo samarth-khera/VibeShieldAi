@@ -39,7 +39,7 @@ export default function Home() {
           <div className="field-hero-copy">
             <p className="field-category"><span /> GitHub security &amp; release testing</p>
             <h1 id="hero-title">Build fast.<br />Ship with <span>proof.</span></h1>
-            <p className="field-hero-summary">VibeShield helps you find security issues, review fixes, and test what you’re about to ship. Start with a GitHub repository and see what needs your attention.</p>
+            <p className="field-hero-summary">VibeShield helps you find security issues, review fixes, and test a release from your GitHub repository.</p>
             <div className="field-actions">
               <Link href="/scan" className="release-github-button field-primary"><GithubMark size={19} /> Scan a repository <ArrowRight size={17} aria-hidden /></Link>
               <a href="#how-it-works" className="launch-text-link">See how it works <ArrowDown size={16} aria-hidden /></a>
@@ -58,7 +58,7 @@ export default function Home() {
         </nav>
       </div>
 
-      <section id="mission" className="field-section" aria-labelledby="mission-title">
+      <section id="mission" className="field-section field-mission" aria-labelledby="mission-title">
         <div className="launch-wrap field-statement" data-story-reveal>
           <h2 id="mission-title" className="story-heading">Make the release decision clearer.</h2>
           <div className="field-statement-copy">
