@@ -29,7 +29,7 @@ export function MarketingShell({ route, children }: { route: string; children: R
         </nav>
       </header>
       <StoryMotion>{children}</StoryMotion>
-      <Footer className="mt-0" />
+      <Footer className="mt-0" marketing />
     </>
   );
 }

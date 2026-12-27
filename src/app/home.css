@@ -10,7 +10,6 @@
 .launch-topbar { border-bottom: 1px solid var(--border-subtle); background: #f8f6f0; }
 .launch-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; min-height: 4.4rem; }
 .launch-nav > a { justify-self: start; }
-.launch-nav-cta { justify-self: end; }
 .launch-nav-links { display: flex; align-items: center; gap: clamp(.75rem, 3vw, 2.25rem); }
 
 .launch-nav-links a {
@@ -43,37 +42,6 @@
 .release-github-button:hover { background: #413a31; transform: translateY(-1px); }
 .release-github-button:active { transform: translateY(1px) scale(.99); }
 .release-github-compact { min-height: 2.75rem; padding-inline: 1rem; font-size: .83rem; }
-
-.launch-hero {
-  position: relative;
-  isolation: isolate;
-  padding-block: clamp(2.8rem, 6vw, 5.8rem) clamp(3.25rem, 7vw, 6.5rem);
-}
-.launch-hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 34%;
-  content: "";
-  pointer-events: none;
-  background-image: linear-gradient(#24221b13 1px, transparent 1px), linear-gradient(90deg, #24221b13 1px, transparent 1px);
-  background-position: center top;
-  background-size: 32px 32px;
-  mask-image: linear-gradient(to left, #000 12%, #0008 55%, transparent 92%);
-}
-.launch-intro { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .8fr); align-items: end; gap: 2rem clamp(1.6rem, 5vw, 5.5rem); }
-.launch-intro h1, .launch-control h2 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -.078em;
-  line-height: .92;
-}
-.launch-intro h1 { font-size: clamp(4.15rem, 10vw, 10.35rem); animation: launch-enter 580ms var(--ease-luxury) backwards; }
-.launch-intro h1 span { display: block; }
-.launch-intro-detail { padding-bottom: .35rem; animation: launch-enter 460ms var(--ease-luxury) 80ms backwards; }
-.launch-intro p { max-width: 25rem; color: var(--launch-muted); font-size: clamp(1.07rem, 1.65vw, 1.34rem); line-height: 1.53; text-wrap: pretty; }
-.launch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.25rem; margin-top: 1.2rem; }
-.launch-primary { border-color: #bacb65; color: #1b2312; background: var(--brand-lime); }
-.launch-primary:hover { background: var(--brand-lime-hover); }
 
 .launch-text-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; font-size: .9rem; font-weight: 650; text-underline-offset: .3em; }
 .launch-text-link:hover { text-decoration: underline; }
@@ -219,13 +187,6 @@
 .launch-preview-stack .preview-toolbar { background: #e9eadc; }
 .launch-preview-stack .preview-tag-success { background: #e4edcc; color: #2d4b22; }
 
-.home-section-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .65fr); align-items: end; gap: 1rem 3rem; max-width: none; }
-.home-section-head > p { margin: 0 0 .2rem; }
-.home-capability-grid { gap: 0 clamp(1.6rem, 4vw, 4.2rem); border-top: 1px solid #cfcabb; }
-.home-capability-grid .story-card { padding: clamp(1.3rem, 3vw, 2.15rem) 0 0; border: 0; border-radius: 0; background: transparent; }
-.home-capability-icon, .home-tool-icon { display: grid; place-items: center; width: 2rem; height: 2rem; color: #3e4b2a; }
-.home-capability-grid h3 { margin-top: .85rem; }
-
 .home-tool-grid { display: grid; grid-template-columns: minmax(0, .76fr) minmax(0, 1fr); gap: clamp(2rem, 8vw, 7rem); align-items: start; }
 .home-tool-intro p { max-width: 26rem; margin: 1.1rem 0 .45rem; color: var(--launch-muted); font-size: 1.06rem; line-height: 1.58; }
 .home-tool-list { border-top: 1px solid #d8d3c4; }
@@ -245,31 +206,15 @@
 .home-tool-arrow { margin-top: .35rem; transition: transform 150ms ease; }
 .home-tool-list a:hover .home-tool-arrow { transform: translate(2px, -2px); }
 
-.launch-control h2 { text-wrap: initial; font-size: clamp(3rem, 6.8vw, 6.2rem); }
-.launch-control { color: #f7f2e6; background: #202219; padding-block: clamp(3.15rem, 8vw, 7.5rem); }
-.launch-control-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .72fr); gap: clamp(1.75rem, 7vw, 7rem); align-items: center; }
-.launch-control p { max-width: 27rem; margin-block: 1.3rem .6rem; color: #d4cabd; font-size: 1rem; line-height: 1.65; }
-.launch-control a:focus-visible { outline-color: #fffbea; }
-.launch-approval { border: 1px solid #ffffff28; border-radius: 1.4rem; background: #303226; padding: clamp(1.1rem, 3vw, 2.1rem); }
-.launch-approval h3 { margin-block: .85rem .65rem; font-weight: 620; letter-spacing: -.035em; font-size: clamp(1.24rem, 2.2vw, 1.65rem); }
-.launch-approval li { border-top: 1px solid #ffffff25; padding-block: .55rem; font-size: .9rem; color: #e6ded1; }
-.launch-approval li span::before { content: "→"; margin-right: .65rem; color: var(--brand-lime); }
-
 .release-inline-link { display: inline-flex; align-items: center; gap: .35em; color: inherit; font-size: .875rem; font-weight: 620; }
 .release-inline-link:hover { text-decoration: underline; text-underline-offset: .23em; }
 
 @keyframes launch-enter { from { opacity: 0; transform: translateY(17px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 800px) {
-  .launch-intro, .launch-story-slide, .launch-control-grid, .home-section-head, .home-tool-grid { grid-template-columns: minmax(0, 1fr); }
-  .launch-hero::before { inset-block-end: 45%; mask-image: linear-gradient(225deg, #000b, #0003 60%, transparent 86%); }
-  .launch-intro h1 { font-size: clamp(3.65rem, 12.5vw, 6.1rem); }
-  .launch-intro { gap: 1.2rem; }
-  .launch-intro-detail { padding-bottom: 0; }
+  .launch-story-slide, .home-tool-grid { grid-template-columns: minmax(0, 1fr); }
   .launch-actions { margin-top: 1rem; }
   .launch-stage-image { object-position: 77% 70%; }
-  .home-capability-grid { row-gap: 1.4rem; }
-  .home-capability-grid .story-card + .story-card { border-top: 1px solid #d8d3c4; }
   .launch-stage-media::after { background: linear-gradient(#1c1e17f8 8%, #1c1e17d2 48%, #1c1e1780); }
   .launch-story-slide { align-content: start; align-items: start; min-height: 27rem; gap: 1.1rem; }
   .launch-slide-copy h3 { max-width: 17ch; }
@@ -282,7 +227,6 @@
   .launch-tabs button { justify-content: flex-start; }
   .launch-slide-copy h3 { font-size: clamp(1.9rem, 8vw, 2.25rem); }
   .launch-slide-copy p { margin-block: .7rem .3rem; }
-  .home-capability-grid { row-gap: 1rem; }
 }
 @media (max-width: 419px) {
   .launch-wrap { width: calc(100% - 2rem); }
@@ -310,6 +254,5 @@
 
 
 @media (prefers-reduced-motion: reduce) {
-  .launch-intro h1, .launch-intro-detail { animation: none; }
   .launch-tabs button, .release-github-button, .launch-text-link svg, .home-tool-arrow { transform: none !important; }
 }
