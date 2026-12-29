@@ -1,0 +1,65 @@
+.testing-editorial { background: #f8f6ee; }
+.testing-editorial .workspace-header { background: #eeece1; }
+.testing-editorial .workspace-header .bg-grid { opacity: .28; }
+.testing-guide-link {
+  display: inline-flex;
+  gap: .45rem;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: .89rem;
+  font-weight: 650;
+  text-underline-offset: .25em;
+}
+.testing-guide-link:hover { text-decoration: underline; }
+.testing-guide-link svg { flex: none; }
+.testing-guide {
+  display: grid;
+  grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+  align-items: center;
+  gap: clamp(1.45rem, 4.9vw, 4.7rem);
+  margin-top: clamp(2.7rem, 7.2vw, 6.2rem);
+  padding-block: clamp(1.65rem, 4vw, 3.8rem);
+  border-top: 1px solid #d8d2c3;
+  scroll-margin-top: 7rem;
+}
+.testing-guide-photo {
+  position: relative;
+  overflow: clip;
+  min-height: clamp(18rem, 32vw, 27rem);
+  border-radius: var(--radius-lg);
+  background: #b5a78f;
+}
+.testing-guide-photo img { object-fit: cover; object-position: center 46%; }
+.testing-guide h2 { max-width: 15ch; font: 700 clamp(2.15rem, 4.2vw, 4.3rem)/.97 var(--font-display); letter-spacing: -.054em; text-wrap: balance; }
+.testing-guide-copy > p { color: #55584c; max-width: 33rem; margin-block: .85rem 1.1rem; line-height: 1.55; }
+.testing-guide dl { border-top: 1px solid #d8d2c3; }
+.testing-guide dl > div { display: grid; grid-template-columns: 4rem 1fr; gap: .65rem; padding-block: .6rem; border-bottom: 1px solid #d8d2c3; font-size: .88rem; }
+.testing-guide dt { font-weight: 670; }
+.testing-guide dd { color: #55584c; line-height: 1.45; }
+.testing-guide-copy > a { margin-top: .5rem; }
+.testing-check-option { transition: background-color 150ms ease, border-color 150ms ease, transform 175ms var(--ease-luxury); }
+@media (hover: hover) and (pointer: fine) {
+  .testing-check-option:not(:has(:disabled)):hover { border-color: #808a57; transform: translateY(-2px); }
+  .testing-check-option:not(:has(:disabled)):active { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .testing-guide-photo img {
+      animation: guide-photo-travel linear both;
+      animation-timeline: view();
+      animation-range: entry 12% cover 58%;
+    }
+  }
+}
+@keyframes guide-photo-travel {
+  from { transform: scale(1.13) translateY(-2%); }
+  to { transform: scale(1.01); }
+}
+@media (max-width: 760px) {
+  .testing-guide { grid-template-columns: minmax(0,1fr); }
+  .testing-guide-copy { grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .testing-check-option { transition: none; }
+  .testing-check-option:not(:has(:disabled)):hover { transform: none; }
+}

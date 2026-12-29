@@ -2,37 +2,49 @@
 
 import { useId, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Activity, ArrowRight, Brackets, Check, Globe, Loader2, ShieldCheck, Timer } from "lucide-react";
+import { Activity, ArrowDown, ArrowRight, Brackets, Check, Globe, Loader2, Play, ShieldCheck, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { parseWebsiteTarget, runWebsiteChecks, websiteChecks, type WebsiteCheckId, type WebsiteResult } from "@/lib/website-checks";
 
 const labels = { passed: "Passed", failed: "Failed", attention: "Review" } as const;
 const icons = { availability: Globe, html: Brackets, headers: ShieldCheck, timing: Timer };
+const starterChecks: WebsiteCheckId[] = ["availability", "html"];
+const starterBudget = 1500;
 
 export function WebsiteChecks() {
   const id = useId();
   const reduced = useReducedMotion();
   const [url, setUrl] = useState("");
   const [authorized, setAuthorized] = useState(false);
-  const [selected, setSelected] = useState<WebsiteCheckId[]>(["availability", "html"]);
-  const [budget, setBudget] = useState(1500);
+  const [selected, setSelected] = useState(starterChecks);
+  const [budget, setBudget] = useState(starterBudget);
   const [result, setResult] = useState<{ target: string; checks: WebsiteResult[] } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [running, setRunning] = useState<WebsiteCheckId[] | null>(null);
+  const busy = running !== null;
   const [error, setError] = useState<string | null>(null);
 
-  async function run(event: React.FormEvent) {
-    event.preventDefault();
-    if (!authorized || !selected.length || busy) return;
-    setBusy(true);
+  async function runChecks(target: URL, checks: WebsiteCheckId[], timingBudget: number) {
+    if (busy) return;
+    setRunning(checks);
     setError(null);
     try {
-      const target = parseWebsiteTarget(url);
-      const checks = await runWebsiteChecks(target, selected, budget);
-      setResult({ target: target.href, checks });
+      const results = await runWebsiteChecks(target, checks, timingBudget);
+      setResult({ target: target.href, checks: results });
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Could not run the website checks.");
     } finally {
-      setBusy(false);
+      setRunning(null);
+    }
+  }
+
+  function run(event: React.FormEvent) {
+    event.preventDefault();
+    if (!authorized || !selected.length || busy) return;
+    try {
+      const target = parseWebsiteTarget(url);
+      void runChecks(target, selected, budget);
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "Enter a complete HTTPS website URL.");
     }
   }
 
@@ -47,8 +59,18 @@ export function WebsiteChecks() {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.68fr)]">
       <section aria-labelledby={`${id}-title`} className="min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-8">
-        <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight">Website smoke checks</h2>
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">Choose checks for one deployed page. VibeShield reads the response in your browser.</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight">Website smoke checks</h2>
+          <div className="flex flex-wrap items-center gap-x-3">
+            <button type="button" disabled={busy}
+              onClick={() => void runChecks(new URL("/", window.location.origin), starterChecks, starterBudget)}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-brand-lime px-3 text-sm font-semibold transition-colors hover:bg-[#e8fa9c] disabled:cursor-not-allowed disabled:opacity-60">
+              <Play size={15} aria-hidden /> Run live example
+            </button>
+            {result && <a href={`#${id}-output`} className="testing-guide-link lg:hidden">View results <ArrowDown size={15} aria-hidden /></a>}
+          </div>
+        </div>
+        <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">Check a deployed page or try HTTPS and HTML checks on VibeShield itself.</p>
         <form onSubmit={(event) => void run(event)} className="mt-6">
           <label className="text-sm font-semibold" htmlFor={`${id}-url`}>Website URL</label>
           <div className="mt-2 flex items-center gap-2 rounded-xl border border-line-bright bg-background px-3 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
@@ -66,7 +88,7 @@ export function WebsiteChecks() {
             {websiteChecks.map((check) => {
               const Icon = icons[check.id];
               return (
-                <label key={check.id} className="relative grid cursor-pointer grid-cols-[auto_1fr] items-start gap-2.5 rounded-xl border border-line p-3 transition-colors has-checked:border-line-bright has-checked:bg-elevated has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+                <label key={check.id} className="testing-check-option relative grid cursor-pointer grid-cols-[auto_1fr] items-start gap-2.5 rounded-xl border border-line p-3 has-checked:border-line-bright has-checked:bg-elevated has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
                   <span className="grid size-7 place-items-center rounded-lg border border-line bg-surface"><Icon size={15} aria-hidden /></span>
                   <span className="min-w-0 pr-4"><span className="block text-sm font-semibold">{check.label}</span><span className="mt-1 block text-xs leading-relaxed text-muted">{check.description}</span></span>
                   <input type="checkbox" className="absolute right-3 top-3 size-3.5 accent-accent" checked={selected.includes(check.id)}
@@ -91,15 +113,16 @@ export function WebsiteChecks() {
               {busy ? <><Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> Running checks…</> : <>Run website checks <ArrowRight size={16} aria-hidden /></>}
             </Button>
             <p className="text-sm tabular-nums text-muted">{selected.length} of {websiteChecks.length} checks selected</p>
+            {result && <a href={`#${id}-output`} className="testing-guide-link lg:hidden">Jump to results <ArrowDown size={15} aria-hidden /></a>}
           </div>
         </form>
         <details className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-muted">
           <summary className="min-h-11 cursor-pointer py-3 font-medium text-foreground">Set up a staging site</summary>
-          <p className="mt-2">Allow the VibeShield origin in your staging site’s CORS settings. Allow GET and the <code>X-VibeShield-Test</code> request header. Expose the security response headers for the header check. Use the final URL after any redirects.</p>
+          <p className="mt-2">For a page on another origin, allow this VibeShield origin with <code className="wrap-anywhere">Access-Control-Allow-Origin</code>. For the header check, list those headers in <code className="wrap-anywhere">Access-Control-Expose-Headers</code>. Enter the final HTTPS URL after any redirects.</p>
         </details>
       </section>
 
-      <section aria-labelledby={`${id}-results`} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface lg:sticky lg:top-24">
+      <section id={`${id}-output`} aria-labelledby={`${id}-results`} className="min-w-0 scroll-mt-28 overflow-hidden rounded-2xl border border-line bg-surface lg:sticky lg:top-24">
         <div className="flex items-center justify-between gap-3 bg-accent px-5 py-4 text-accent-fg sm:px-7">
           <h2 id={`${id}-results`} className="text-xl font-semibold tracking-tight">Test output</h2>
           <Activity size={19} className="text-brand-lime" aria-hidden />
@@ -114,13 +137,16 @@ export function WebsiteChecks() {
               transition={{ duration: reduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="mt-4"
             >
-              <p className="text-xs font-semibold">Last completed run</p>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <p className="text-xs font-semibold">Last completed run</p>
+                <p className="text-xs font-medium tabular-nums text-muted">{result.checks.filter((check) => check.state === "passed").length} of {result.checks.length} passed</p>
+              </div>
               <p className="mt-1 wrap-anywhere font-mono text-xs text-muted">{result.target}</p>
               <ul className="mt-3 divide-y divide-line border-t border-line">
                 {result.checks.map((check) => (
                   <li key={check.id} className="flex items-start justify-between gap-2 py-3">
                     <span className="min-w-0"><strong className="block text-sm">{websiteChecks.find((item) => item.id === check.id)?.label}</strong><span className="wrap-anywhere text-xs text-muted">{check.details}</span></span>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-elevated px-2 py-1 text-xs font-semibold">
+                    <span data-state={check.state} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-elevated px-2 py-1 text-xs font-semibold data-[state=passed]:bg-[#e5efc8] data-[state=passed]:text-[#303e1a] data-[state=failed]:text-sev-critical data-[state=attention]:text-sev-high">
                       {check.state === "passed" && <Check size={12} aria-hidden />} {labels[check.state]}
                     </span>
                   </li>
@@ -129,7 +155,7 @@ export function WebsiteChecks() {
             </motion.div>
           ) : (
             <ul className="mt-4 divide-y divide-line border-t border-line">
-              {websiteChecks.filter((check) => selected.includes(check.id)).map((check) => {
+              {websiteChecks.filter((check) => (running ?? selected).includes(check.id)).map((check) => {
                 const Icon = icons[check.id];
                 return <li key={check.id} className="flex items-center gap-2 py-3 text-sm"><Icon size={15} aria-hidden /><span>{check.label}</span><span className="ml-auto text-xs text-muted">{busy ? "Running" : "Selected"}</span></li>;
               })}

@@ -12,8 +12,8 @@ const modes = [
   { label: "Repository CI", icon: GitBranch },
 ] as const;
 
-export function TestingWorkspace({ initialReport }: { initialReport: string }) {
-  const [active, setActive] = useState(initialReport ? 1 : 0);
+export function TestingWorkspace({ initialReport, startInCi }: { initialReport: string; startInCi: boolean }) {
+  const [active, setActive] = useState(startInCi ? 1 : 0);
   const id = useId();
   const reduced = useReducedMotion();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -28,7 +28,7 @@ export function TestingWorkspace({ initialReport }: { initialReport: string }) {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <div className="testing-navigation mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <LayoutGroup id={id}>
           <div role="tablist" aria-label="Testing mode" className="flex w-fit max-w-full gap-1 rounded-xl border border-line bg-elevated p-1">
             {modes.map(({ label, icon: Icon }, index) => (
