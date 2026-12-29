@@ -34,22 +34,22 @@ export default function Home() {
   return (
     <MarketingShell route="/">
       <section className="field-hero" aria-labelledby="hero-title">
-        <div className="field-hero-art" aria-hidden="true">
-          <div className="field-hero-optic" data-field-optic>
-            <Image src="/release-optics.webp" alt="" fill sizes="(max-width: 760px) 100vw, 72vw" preload />
-          </div>
-          <div className="field-hero-veil" />
-        </div>
         <div className="launch-wrap field-hero-layout">
-          <div className="field-hero-copy">
-            <h1 id="hero-title">Build fast.<br />Ship with <span>proof.</span></h1>
-            <p>Scan your GitHub repo for security issues, review fixes, and test your release before you ship.</p>
-            <div className="field-actions">
-              <Link href="/scan" className="release-github-button field-primary"><GithubMark size={19} /> Scan a repository <ArrowRight size={17} aria-hidden /></Link>
-              <a href="#how-it-works" className="launch-text-link">Try the walkthrough <ArrowDown size={16} aria-hidden /></a>
+          <div className="field-masthead">
+            <h1 id="hero-title">Know what’s<br />ready to ship.</h1>
+            <div className="field-hero-copy">
+              <p>Scan your GitHub repo for security issues, review fixes, and test your release before you ship.</p>
+              <div className="field-actions">
+                <Link href="/scan" className="release-github-button field-primary"><GithubMark size={19} /> Scan a repository <ArrowRight size={17} aria-hidden /></Link>
+                <a href="#how-it-works" className="launch-text-link">Try the walkthrough <ArrowDown size={16} aria-hidden /></a>
+              </div>
             </div>
           </div>
-          <p className="field-hero-caption">Public GitHub URLs supported</p>
+          <div className="field-hero-art" aria-hidden="true">
+            <div className="field-hero-image" data-field-image>
+              <Image src="/release-team.webp" alt="" fill sizes="(max-width: 1344px) 100vw, 1280px" preload />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -113,7 +113,7 @@ export default function Home() {
       <section id="mission" className="field-section field-mission" aria-labelledby="mission-title">
         <div className="launch-wrap field-mission-layout">
           <div className="field-mission-image">
-            <Image src="/release-night.webp" alt="" fill sizes="(max-width: 760px) 100vw, 50vw" />
+            <Image src="/release-review.webp" alt="" fill sizes="(max-width: 760px) 100vw, 50vw" data-story-image />
           </div>
           <div className="field-mission-copy" data-story-reveal>
             <h2 id="mission-title" className="story-heading">You decide what ships.</h2>

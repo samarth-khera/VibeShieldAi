@@ -4,7 +4,7 @@ VibeShield helps developers review a GitHub commit before release. The public si
 
 ## Public pages
 
-Use cream for reading, graphite for the opening and product walkthrough, and the existing lime token for the primary action, focus on dark surfaces, and selected states. Keep the Space Grotesk headings and Inter body text. Use monospace for commit IDs and technical evidence. The homepage is led by the original graphite shield artwork. Keep real product links close to each section. Show examples with a sample label and link to the working flow.
+Use cream for reading, graphite for the product walkthrough and mission section, and the existing lime token for the primary action, focus on dark surfaces, and selected states. Keep the Space Grotesk headings and Inter body text. Use monospace for commit IDs and technical evidence. The homepage opens with a clear product promise and original editorial photography of developers at work. Use images with natural light and room for responsive cropping. Keep real product links close to each section. Show examples with a sample label and link to the working flow.
 
 ## Workspaces
 

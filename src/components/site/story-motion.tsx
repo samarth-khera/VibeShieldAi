@@ -31,17 +31,17 @@ export function StoryMotion({ children }: { children: ReactNode }) {
     });
 
     media.add("(min-width: 760px) and (prefers-reduced-motion: no-preference)", () => {
-      const optic = story.current?.querySelector<HTMLElement>("[data-field-optic]");
-      const hero = optic?.closest(".field-hero");
+      const photo = story.current?.querySelector<HTMLElement>("[data-field-image]");
+      const frame = photo?.parentElement;
 
-      if (optic && hero) {
-        gsap.fromTo(optic, { scale: 1 }, {
-          scale: 1.085,
-          yPercent: 8,
+      if (photo && frame) {
+        gsap.fromTo(photo, { yPercent: -2, scale: 1.015 }, {
+          scale: 1.065,
+          yPercent: 5,
           ease: "none",
           scrollTrigger: {
-            trigger: hero,
-            start: "top top",
+            trigger: frame,
+            start: "clamp(top 82%)",
             end: "bottom top",
             scrub: 0.65,
           },
@@ -60,8 +60,8 @@ export function StoryMotion({ children }: { children: ReactNode }) {
     });
 
     media.add("(min-width: 761px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
-      const image = story.current?.querySelector<HTMLElement>("[data-field-optic] img");
-      const hero = image?.closest<HTMLElement>(".field-hero");
+      const image = story.current?.querySelector<HTMLElement>("[data-field-image] img");
+      const hero = image?.closest<HTMLElement>(".field-hero-art");
       if (!image || !hero) return;
 
       const moveX = gsap.quickTo(image, "x", { duration: 0.5, ease: "power3.out" });
