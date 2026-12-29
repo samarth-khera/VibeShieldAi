@@ -80,7 +80,7 @@ export function ScanForm() {
               inputMode="url"
               autoComplete="off"
               spellCheck={false}
-              placeholder="https://github.com/owner/repository"
+              placeholder="https://github.com/org/repo"
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
@@ -88,7 +88,7 @@ export function ScanForm() {
               }}
               aria-invalid={hasError}
               aria-describedby={hasError ? `${id}-error` : `${id}-hint`}
-              className="h-11 w-full bg-transparent font-mono text-sm outline-none placeholder:text-muted/70"
+              className="h-11 w-full bg-transparent font-mono text-sm outline-none placeholder:font-sans placeholder:text-muted/70"
             />
           </div>
           <Button type="submit" size="lg" disabled={busy} className="bg-brand-lime text-foreground hover:bg-[var(--brand-lime-hover)]">

@@ -45,7 +45,7 @@ export function ReportHistory() {
           </Button>
         </div>
         <div className="workspace-photo" aria-hidden="true">
-          <Image src="/release-review.webp" alt="" fill sizes="(max-width: 1024px) 100vw, 42vw" />
+          <Image src="/release-review.webp" alt="" fill loading="eager" sizes="(max-width: 1024px) 100vw, 42vw" />
         </div>
       </div>
     );

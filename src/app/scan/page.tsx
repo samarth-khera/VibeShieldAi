@@ -57,7 +57,7 @@ export default function ScanPage() {
           <Link className="workroom-action mt-2" href="/how-it-works">Read the full workflow <ArrowUpRight size={15} aria-hidden /></Link>
         </div>
         <div className="workspace-photo" data-workroom-motion aria-hidden="true">
-          <Image src="/scan-workspace.webp" alt="" fill sizes="(max-width: 1024px) 100vw, 45vw" />
+          <Image src="/scan-workspace.webp" alt="" fill loading="eager" sizes="(max-width: 1024px) 100vw, 45vw" />
         </div>
       </section>
     </WorkspacePage>

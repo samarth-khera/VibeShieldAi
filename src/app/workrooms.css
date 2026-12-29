@@ -53,7 +53,11 @@
 .workroom-launch-context { background: var(--workroom-night); color: #f8f6ee; }
 .workroom-launch-context p, .workroom-launch-context label { color: #d9dcce; }
 .workroom-launch-context input, .workroom-launch-context select { color: var(--foreground); }
-.workroom-launch-context :is(a,button):focus-visible { outline-color: var(--brand-lime); }
+.workroom-launch-context summary { list-style: none; }
+.workroom-launch-context summary::-webkit-details-marker { display: none; }
+.workroom-launch-context summary .workroom-context-toggle { margin-left: auto; }
+.workroom-launch-context[open] .workroom-context-toggle { transform: rotate(45deg); }
+.workroom-launch-context :is(a,button,summary):focus-visible { outline-color: var(--brand-lime); }
 .workroom-launch-context a:hover { color: var(--brand-lime); }
 
 @media (hover:hover) and (pointer:fine) {
