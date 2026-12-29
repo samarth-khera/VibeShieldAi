@@ -1,6 +1,7 @@
+.launch-topbar:has(.story-nav) { color: #171914; background: #f8f6ee; border-bottom-color: #20211625; }
 .story-nav .story-nav-scan { justify-self: end; }
 .story-nav .launch-nav-links { gap: clamp(.7rem, 2.3vw, 2.1rem); }
-.story-nav .launch-nav-links a[aria-current="page"] { color: #171613; font-weight: 710; text-decoration: underline; }
+.story-nav .launch-nav-links a:hover, .story-nav .launch-nav-links a[aria-current="page"] { color: #171914; font-weight: 710; text-decoration: underline; }
 
 .story-section { padding-block: clamp(3.65rem, 7vw, 7rem); }
 .story-section[id], .story-steps li[id] { scroll-margin-top: 1.35rem; }
@@ -60,7 +61,7 @@
   padding: clamp(.85rem, 3.3vw, 3.2rem);
   border: 1px solid #39332c;
   border-radius: clamp(1.25rem, 3vw, 2.6rem);
-  background: #28251f url("/graphite-shell.webp") center / cover;
+  background: radial-gradient(ellipse at top right, #3c4430, transparent 66%), #1b1d17;
 }
 .story-art { position: relative; isolation: isolate; overflow: clip; min-height: clamp(21rem, 38vw, 34rem); border-radius: clamp(1.25rem, 3vw, 2.6rem); background: #28251f; }
 .story-art img { object-fit: cover; object-position: 63% 50%; }

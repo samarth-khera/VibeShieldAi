@@ -84,8 +84,8 @@ export function LaunchWorkspace({ initialReport, initialMode = "checklist" }: { 
       </LayoutGroup>
 
       <section aria-labelledby={`${id}-repo`} className="mb-5 rounded-2xl border border-line bg-surface px-5 py-4 sm:px-7">
-        <h2 id={`${id}-repo`} className="text-base font-semibold">Repository report</h2>
-        <p className={muted}>Open a report from a scan you started to use GitHub evidence or tailor a checklist with AI.</p>
+        <h2 id={`${id}-repo`} className="text-base font-semibold">{active === 0 ? "Add a report to tailor the checklist" : "Choose a repository report"}</h2>
+        <p className={muted}>{active === 0 ? "Create a checklist below, or open a completed report you own to tailor it with AI." : "Open a report from a scan you started to use evidence from that commit."}</p>
         <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); choose(input); }}>
           <label className="min-w-40 flex-1 text-sm font-semibold">Report link or ID
             <input className={`block ${field}`} value={input} onChange={(event) => setInput(event.target.value)} placeholder="/report/…" maxLength={240} />

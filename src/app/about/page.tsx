@@ -20,7 +20,7 @@ export default function AboutPage() {
             <StoryLink href="/product">Explore the product</StoryLink>
           </div>
           <figure className="story-art">
-            <Image src="/release-night.webp" alt="" fill sizes="(max-width: 760px) 92vw, 48vw" preload data-story-image />
+            <Image src="/release-review.webp" alt="" fill sizes="(max-width: 760px) 92vw, 48vw" preload data-story-image />
           </figure>
         </div>
       </section>
