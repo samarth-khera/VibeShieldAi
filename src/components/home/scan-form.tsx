@@ -91,11 +91,11 @@ export function ScanForm() {
               className="h-11 w-full bg-transparent font-mono text-sm outline-none placeholder:text-muted/70"
             />
           </div>
-          <Button type="submit" size="lg" disabled={busy}>
+          <Button type="submit" size="lg" disabled={busy} className="bg-brand-lime text-foreground hover:bg-[var(--brand-lime-hover)]">
             {flow.phase === "validating" ? (
-              <><Loader2 className="size-4 animate-spin" aria-hidden /> Validating repository…</>
+              <><Loader2 className="size-4 motion-safe:animate-spin" aria-hidden /> Validating repository…</>
             ) : busy ? (
-              <><Loader2 className="size-4 animate-spin" aria-hidden /> Scanning…</>
+              <><Loader2 className="size-4 motion-safe:animate-spin" aria-hidden /> Scanning…</>
             ) : (
               <>Scan Repository <ArrowRight className="size-4" aria-hidden /></>
             )}

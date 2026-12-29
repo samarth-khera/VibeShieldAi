@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { Sparkles } from "lucide-react";
 import { checkLibrary, checklistFocuses, templateChecklist, type CheckId, type ChecklistResult } from "@/lib/launch-tools";
 import { Button } from "@/components/ui/button";
 import { field, muted, ToolForm, ToolOutput, ToolSubmit, useTool, type ToolContext } from "./shared";
@@ -35,7 +36,6 @@ function deserialize(raw: string): Plan | null {
 export function ChecklistTool({ reportId, canRun }: ToolContext) {
   const [feature, setFeature] = useState("");
   const [focus, setFocus] = useState<Focus>("save");
-  const [suggest, setSuggest] = useState(false);
   const [sessionPlan, setSessionPlan] = useState<Plan | null>(null);
   const [storageError, setStorageError] = useState(false);
   const request = useTool<ChecklistResult>(reportId);
@@ -56,16 +56,11 @@ export function ChecklistTool({ reportId, canRun }: ToolContext) {
     }
   }
 
-  async function create(event: React.FormEvent) {
-    event.preventDefault();
+  async function create(useAi: boolean) {
     const name = feature.trim();
-    if (name.length < 2 || request.busy) return;
-    const wantsAi = suggest && canRun;
-    const tailored = wantsAi ? await request.run({ mode: "checklist", feature: name, focus }) : null;
-    const generated = tailored ?? (wantsAi
-      ? { ...templateChecklist(focus), note: "The AI request could not finish. This checklist uses the selected template." }
-      : templateChecklist(focus));
-    save({ ...generated, feature: name, outcomes: {} });
+    if (name.length < 2 || request.busy || (useAi && !canRun)) return;
+    const generated = useAi ? await request.run({ mode: "checklist", feature: name, focus }) : templateChecklist(focus);
+    if (generated) save({ ...generated, feature: name, outcomes: {} });
   }
 
   function download(current: Plan) {
@@ -86,7 +81,7 @@ export function ChecklistTool({ reportId, canRun }: ToolContext) {
 
   return (
     <>
-      <ToolForm id="checklist-title" title="Tell Me What to Test" description="Describe a feature and get a short, runnable checklist. Mark the results as you try each check." onSubmit={(event) => void create(event)}>
+      <ToolForm id="checklist-title" title="Tell Me What to Test" description="Describe a feature and get a short, runnable checklist. Mark the results as you try each check." onSubmit={(event) => { event.preventDefault(); void create(canRun); }}>
         <label className="text-sm font-semibold">Feature to test
           <input className={field} required minLength={2} maxLength={200} placeholder="e.g. Saving profile changes" value={feature} onChange={(event) => setFeature(event.target.value)} />
         </label>
@@ -95,19 +90,21 @@ export function ChecklistTool({ reportId, canRun }: ToolContext) {
             {Object.entries(checklistFocuses).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}
           </select>
         </label>
-        <label className="flex items-start gap-2 text-sm font-medium">
-          <input type="checkbox" className="mt-1 accent-accent" checked={suggest && canRun} disabled={!canRun || request.busy} onChange={(event) => setSuggest(event.target.checked)} />
-          <span>Tailor the checklist with AI
-            <span className={`block ${muted}`}>{canRun ? "Uses the feature description to select relevant checks." : "Open a report you started to use AI. Templates are available now."}</span>
-          </span>
-        </label>
-        <ToolSubmit label="Create checklist" busy={request.busy} disabled={feature.trim().length < 2} />
+        <p className={muted}>{canRun ? "AI uses the feature description to select and order checks." : "Open a completed scan you started to unlock AI. You can create a checklist from a template now."}</p>
+        {request.error && <p role="alert" className="text-sm text-sev-critical">{request.error}</p>}
+        <div className="flex flex-wrap items-center gap-2">
+          <ToolSubmit label={canRun ? "Generate AI checklist" : "Create checklist"} busy={request.busy} disabled={feature.trim().length < 2} />
+          {canRun && <Button type="button" variant="secondary" size="lg" disabled={feature.trim().length < 2 || request.busy} onClick={() => void create(false)}>Use template</Button>}
+        </div>
       </ToolForm>
       <ToolOutput title="Your test checklist" empty="Create a checklist to see the actions to try and mark their results." busy={request.busy}>
         {plan && <>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="wrap-anywhere text-lg font-semibold">{plan.feature}</p>
-            <span className="rounded-full bg-elevated px-2.5 py-1 text-xs font-semibold">{plan.source === "ai" ? "AI-tailored" : "Template"}</span>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${plan.source === "ai" ? "bg-brand-lime text-foreground" : "bg-elevated"}`}>
+              {plan.source === "ai" && <Sparkles size={13} aria-hidden />}
+              {plan.source === "ai" ? "AI-tailored" : "Template"}
+            </span>
           </div>
           {plan.note && <p role="status" className={`mt-2 ${muted}`}>{plan.note}</p>}
           <p className={`mt-2 ${muted}`}>{plan.checks.filter((id) => plan.outcomes[id]).length} of {plan.checks.length} checks marked</p>

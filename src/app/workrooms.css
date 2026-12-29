@@ -1,0 +1,80 @@
+.workroom {
+  --workroom-paper: #f8f6ee;
+  --workroom-night: #1b1e17;
+  background: var(--workroom-paper);
+}
+.workroom .workspace-header { background: #eeece1; }
+.workroom .workspace-header .bg-grid { opacity: .22; }
+.workroom .workspace-header h1 { max-width: 16ch; }
+.workroom-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .45rem;
+  font-size: .9rem;
+  font-weight: 650;
+  text-underline-offset: .26em;
+}
+.workroom-action:hover { text-decoration: underline; }
+.workroom-action svg { flex: none; transition: transform 180ms var(--ease-luxury); }
+.workroom-panel { box-shadow: 0 1rem 2.8rem -2.05rem #343b2180; }
+
+.scan-scope { background: var(--workroom-night); color: #f8f6ee; }
+.scan-scope li svg { color: var(--brand-lime); }
+.workspace-photo {
+  position: relative;
+  overflow: clip;
+  min-height: clamp(13rem, 22vw, 19rem);
+  border-radius: var(--radius-lg);
+  background: #b4a994;
+}
+.workspace-photo img { object-fit: cover; object-position: center 42%; }
+.scan-next h2 { font-family: var(--font-display); }
+.scan-next dt { font-weight: 685; }
+.scan-next dl > div { border-top: 1px solid #d9d2c2; padding-top: 1rem; }
+
+.workroom-report-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: .5rem 1.3rem;
+  align-items: center;
+  padding: 1rem clamp(.85rem,2.5vw,1.7rem);
+  transition: background-color 155ms ease;
+}
+.workroom-report-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .85rem; }
+.workroom-report-links a { min-height: 2.75rem; }
+.workroom-report-status { display: inline-flex; align-items: center; gap: .35rem; font-weight: 625; }
+.workroom-report-status[data-state="complete"] { color: #496134; }
+.workroom-report-status[data-state="partial"] { color: #79571b; }
+.workroom-report-status[data-state="failed"] { color: var(--color-sev-critical); }
+
+.workroom-launch-tabs { background: #eeece1; }
+.workroom-launch-tabs button:hover:not([aria-selected="true"]) { background: #e1e4d3; color: var(--foreground); }
+.workroom-launch-context { background: var(--workroom-night); color: #f8f6ee; }
+.workroom-launch-context p, .workroom-launch-context label { color: #d9dcce; }
+.workroom-launch-context input, .workroom-launch-context select { color: var(--foreground); }
+.workroom-launch-context :is(a,button):focus-visible { outline-color: var(--brand-lime); }
+.workroom-launch-context a:hover { color: var(--brand-lime); }
+
+@media (hover:hover) and (pointer:fine) {
+  .workroom-action:hover svg { transform: translate(2px,-2px); }
+  .workroom-report-row:hover, .workroom-report-row:focus-within { background: #f0f1e7; }
+}
+@media (max-width:690px) {
+  .workroom-report-row { grid-template-columns: minmax(0,1fr); }
+  .workroom-report-links { gap: .15rem .8rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .workspace-photo[data-workroom-motion] img {
+      animation: workspace-photo-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 65%;
+    }
+  }
+}
+@keyframes workspace-photo-drift { from { transform: scale(1.1) translateY(-2%); } to { transform: scale(1.01); } }
+@media (prefers-reduced-motion: reduce) {
+  .workroom-action svg, .workroom-report-row { transition: none; }
+  .workroom-action:hover svg { transform: none; }
+}

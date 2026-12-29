@@ -53,7 +53,7 @@ describe("Phase 7: Production Gemini Migration & Zero-Billing Security Test Suit
 
       const provider = new GeminiProvider();
       expect(provider.isConfigured()).toBe(false);
-      expect(provider.getModelName()).toBe("gemini-2.5-flash");
+      expect(provider.getModelName()).toBe("gemini-3.5-flash-lite");
     });
 
     it("reports not configured when AI_GEMINI_ENABLED is false", () => {
@@ -64,14 +64,19 @@ describe("Phase 7: Production Gemini Migration & Zero-Billing Security Test Suit
       expect(provider.isConfigured()).toBe(false);
     });
 
-    it("reports configured when valid key and enabled flag are set", () => {
+    it("maps the retired Flash alias to its replacement without sending a legacy thinking budget", async () => {
       process.env.GEMINI_API_KEY = "test-mock-gemini-key-12345";
       process.env.AI_GEMINI_ENABLED = "true";
       process.env.GEMINI_MODEL = "gemini-2.5-flash";
 
-      const provider = new GeminiProvider();
+      process.env.AI_THINKING_BUDGET = "0";
+      const generateContent = vi.fn().mockResolvedValue({ text: '{"checks":["normal","empty","retry"]}' });
+      const provider = new GeminiProvider({ client: { models: { generateContent } } as never });
       expect(provider.isConfigured()).toBe(true);
-      expect(provider.getModelName()).toBe("gemini-2.5-flash");
+      expect(provider.getModelName()).toBe("gemini-3.5-flash-lite");
+      await provider.generateText({ system: "Choose checks", userPrompt: "Save a form", format: "json" });
+      expect(generateContent).toHaveBeenCalledWith(expect.objectContaining({ model: "gemini-3.5-flash-lite" }));
+      expect(generateContent.mock.calls[0][0].config.thinkingConfig).toBeUndefined();
     });
 
     it("redacts Google API keys and secrets from error strings", () => {

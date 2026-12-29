@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { LaunchWorkspace } from "@/components/launch-tools/workspace";
 import { modes } from "@/lib/launch-tools";
 import { WorkspacePage } from "@/components/workspace/workspace-page";
+import "../workrooms.css";
 
 export const metadata: Metadata = {
   title: "Launch tools | VibeShield AI",
@@ -20,7 +23,9 @@ async function ToolsContent({ query }: { query: Promise<ToolsQuery> }) {
 
 export default function LaunchToolsPage({ searchParams }: { searchParams: Promise<ToolsQuery> }) {
   return (
-    <WorkspacePage route="/launch-tools" compact title="Launch Tools" description="Plan feature tests, trace behavior to the code, investigate an error, or compare deployed commits.">
+    <WorkspacePage route="/launch-tools" compact className="workroom" title="Launch Tools"
+      description="Plan feature tests, trace behavior to the code, investigate an error, or compare deployed commits."
+      action={<Link className="workroom-action" href="/reports">Find a scan report <ArrowUpRight size={15} aria-hidden /></Link>}>
       <Suspense fallback={<p role="status" className="text-sm text-muted">Loading launch tools…</p>}>
         <ToolsContent query={searchParams} />
       </Suspense>
