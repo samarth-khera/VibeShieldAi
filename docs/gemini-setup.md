@@ -35,7 +35,7 @@ Configure the following environment variables in the **Vercel Project Dashboard*
 | Variable | Recommended Value | Description |
 | :--- | :--- | :--- |
 | `GEMINI_API_KEY` | *(Your rotated Google AI Studio key)* | Secret server-only API key |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Free-tier supported model |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Default Gemini model |
 | `AI_PROVIDER` | `gemini` | Active AI provider (`gemini` or `ollama`) |
 | `AI_GEMINI_ENABLED` | `true` | Enables AI feature flags |
 | `AI_MAX_REQUESTS_PER_IP_HOURLY`| `8` | Anti-abuse limit per client IP per hour |

@@ -70,6 +70,8 @@ export function isQuotaExhaustedError(err: unknown): boolean {
   );
 }
 
+const defaultGeminiModel = "gemini-3.5-flash-lite";
+
 export type GeminiProviderOptions = {
   apiKey?: string;
   modelName?: string;
@@ -85,6 +87,8 @@ export type GeminiProviderOptions = {
  * so thinking is disabled there unless AI_THINKING_BUDGET overrides it.
  */
 export function resolveThinkingBudget(modelName: string, override?: number): number | undefined {
+  // Newer Gemini models use thinking levels, not the legacy token budget.
+  if (/^gemini-3(?:[.-]|$)/.test(modelName)) return undefined;
   if (override !== undefined && Number.isFinite(override)) return override;
   const raw = process.env.AI_THINKING_BUDGET?.trim();
   if (raw) {
@@ -137,7 +141,9 @@ export class GeminiProvider implements LlmProvider {
 
   constructor(options?: GeminiProviderOptions) {
     this.apiKey = options?.apiKey || process.env.GEMINI_API_KEY?.trim() || undefined;
-    this.modelName = options?.modelName || process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+    const configuredModel = options?.modelName || process.env.GEMINI_MODEL?.trim();
+    // The retired alias now routes to Flash-Lite. Send its supported model name and config.
+    this.modelName = !configuredModel || configuredModel === "gemini-2.5-flash" ? defaultGeminiModel : configuredModel;
     this.defaultTimeoutMs = options?.timeoutMs ?? Number.parseInt(process.env.AI_REQUEST_TIMEOUT_MS || "30000", 10);
     this.thinkingBudget = resolveThinkingBudget(this.modelName, options?.thinkingBudget);
     if (options?.client) {

@@ -1,14 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Clock3, FileText } from "lucide-react";
+import { ArrowUpRight, FileSearch, GitBranch, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useRecentScanIds } from "@/lib/recent-scans";
-import { fetchScan, type PublicScanJob } from "@/lib/scan-client";
+import { fetchScan, reportStateOf, type PublicScanJob, type ReportState } from "@/lib/scan-client";
+
+const reportLabels: Record<ReportState, string> = {
+  complete: "Complete",
+  partial: "Partial coverage",
+  in_progress: "In progress",
+  failed: "Failed",
+  cancelled: "Cancelled",
+};
 
 export function ReportHistory() {
   const key = useRecentScanIds().join(",");
-  const [result, setResult] = useState<{ key: string; jobs: PublicScanJob[]; unavailable: number } | null>(null);
+  const [query, setQuery] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{ key: string; attempt: number; jobs: PublicScanJob[]; unavailable: number } | null>(null);
 
   useEffect(() => {
     if (!key) return;
@@ -16,46 +28,85 @@ export function ReportHistory() {
     void Promise.allSettled(key.split(",").map(fetchScan)).then((runs) => {
       if (!current) return;
       const jobs = runs.flatMap((run) => run.status === "fulfilled" ? [run.value] : []);
-      setResult({ key, jobs, unavailable: runs.length - jobs.length });
+      setResult({ key, attempt, jobs, unavailable: runs.length - jobs.length });
     });
     return () => { current = false; };
-  }, [key]);
+  }, [key, attempt]);
 
   if (!key) {
     return (
-      <div className="rounded-2xl border border-line bg-surface px-6 py-12 sm:px-10 sm:py-16">
-        <span className="grid size-12 place-items-center rounded-2xl bg-elevated"><Clock3 className="size-6 text-muted" aria-hidden /></span>
-        <h3 className="mt-4 text-2xl font-semibold tracking-tight">No recent scans.</h3>
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">Start a scan to revisit its findings and see release checks for the same commit. Recent links are saved in this browser.</p>
-        <Link href="/scan" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">
-          Scan a repository <ArrowUpRight size={15} aria-hidden />
-        </Link>
+      <div className="workroom-panel grid items-center gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-7 lg:grid-cols-[1.1fr_.9fr] lg:gap-9">
+        <div className="sm:px-3">
+          <FileSearch size={27} strokeWidth={1.65} aria-hidden />
+          <h3 className="mt-3 font-display text-3xl font-bold tracking-tight">No recent scans</h3>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">Run a repository scan to start tracking findings and checks for a specific commit.</p>
+          <Button href="/scan" size="lg" className="mt-4 bg-brand-lime text-foreground hover:bg-[var(--brand-lime-hover)]">
+            Scan a repository <ArrowUpRight size={15} aria-hidden />
+          </Button>
+        </div>
+        <div className="workspace-photo" aria-hidden="true">
+          <Image src="/release-review.webp" alt="" fill loading="eager" sizes="(max-width: 1024px) 100vw, 42vw" />
+        </div>
       </div>
     );
   }
 
-  if (result?.key !== key) return <p role="status" className="text-sm text-muted">Loading recent reports…</p>;
+  if (result?.key !== key || result.attempt !== attempt) {
+    return <p role="status" className="workroom-panel rounded-2xl border border-line bg-surface p-6 text-sm text-muted">Loading recent reports…</p>;
+  }
+
+  const term = query.trim().toLowerCase();
+  const reports = result.jobs.filter(({ repository }) => (
+    `${repository.owner}/${repository.name} ${repository.commitSha ?? ""}`.toLowerCase().includes(term)
+  ));
 
   return (
-    <div className="rounded-2xl border border-line bg-surface px-5 py-2 sm:px-7">
+    <div className="workroom-panel overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-elevated px-4 py-3 sm:px-7">
+        <label className="flex min-h-11 w-full max-w-sm items-center gap-2 rounded-lg border border-line-bright bg-surface px-3 focus-within:ring-1 focus-within:ring-accent">
+          <Search size={17} className="shrink-0 text-muted" aria-hidden />
+          <span className="sr-only">Filter by repository or commit</span>
+          <input type="search" placeholder="Filter by repository or commit" value={query} onChange={(event) => setQuery(event.target.value)}
+            className="min-h-11 w-full min-w-0 bg-transparent text-sm outline-none" />
+        </label>
+        <p role="status" className="text-sm tabular-nums text-muted">{reports.length} of {result.jobs.length} shown</p>
+      </div>
       <ul className="divide-y divide-line">
-        {result.jobs.map((job) => (
-          <li key={job.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-elevated"><FileText size={19} aria-hidden /></span>
-              <div className="min-w-0">
-                <h3 className="wrap-anywhere font-semibold">{job.repository.owner}/{job.repository.name}</h3>
-                <p className="mt-1 text-sm capitalize text-muted">{job.status.replaceAll("_", " ")}{job.summary && ` · ${job.summary.total} findings`}</p>
+        {reports.map((job) => {
+          const state = reportStateOf(job);
+          const hasCommit = Boolean(job.repository.commitSha);
+          const finished = job.status === "completed" || job.status === "completed_with_warnings";
+          return (
+            <li key={job.id} className="workroom-report-row">
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-elevated"><GitBranch size={18} aria-hidden /></span>
+                <div className="min-w-0">
+                  <h3 className="wrap-anywhere font-semibold">{job.repository.owner}/{job.repository.name}</h3>
+                  <p className="mt-1 flex flex-wrap gap-x-2 text-sm text-muted">
+                    <span className="workroom-report-status" data-state={state}>{reportLabels[state]}</span>
+                    {job.repository.commitSha && <span className="font-mono text-xs">{job.repository.commitSha.slice(0, 8)}</span>}
+                    {job.summary && <span>{job.summary.total} {job.summary.total === 1 ? "finding" : "findings"}</span>}
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="flex flex-wrap gap-4 text-sm font-semibold">
-              <Link className="underline underline-offset-4" href={`/report/${job.id}`}>View report</Link>
-              {job.repository.commitSha && <Link className="underline underline-offset-4" href={`/testing?report=${job.id}`}>Testing</Link>}
-            </div>
-          </li>
-        ))}
+              <div className="workroom-report-links">
+                <Link className="workroom-action" href={`/report/${job.id}`}>View report <ArrowUpRight size={14} aria-hidden /></Link>
+                {hasCommit && <Link className="workroom-action" href={`/testing?report=${job.id}`}>Testing</Link>}
+                {hasCommit && finished && job.viewer?.isOwner && (
+                  <Link className="workroom-action" href={`/launch-tools?report=${job.id}&tool=checklist`}>AI checklist</Link>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ul>
-      {result.unavailable > 0 && <p className="py-3 text-sm text-muted">{result.unavailable} recent {result.unavailable === 1 ? "report is" : "reports are"} expired or unavailable.</p>}
+      {reports.length === 0 && <p className="px-4 py-5 text-sm text-muted sm:px-7">{term && result.jobs.length ? "No reports match this filter." : "No recent reports could be opened."}</p>}
+      {result.unavailable > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 sm:px-7">
+          <p className="text-sm text-muted">{result.unavailable} recent {result.unavailable === 1 ? "report is" : "reports are"} unavailable.</p>
+          <Button type="button" variant="secondary" onClick={() => setAttempt((n) => n + 1)}>Retry loading</Button>
+        </div>
+      )}
     </div>
   );
 }

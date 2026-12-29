@@ -55,7 +55,7 @@ export function ScanStatusPanel({
       data-testid="scan-status"
       data-status={job.status}
       className={cn(
-        "rounded-xl border p-5 text-sm transition-all [animation:drop-in_0.3s_var(--ease-luxury)]",
+        "rounded-xl border p-5 text-sm transition-colors motion-safe:[animation:drop-in_0.3s_var(--ease-luxury)]",
         isFailed
           ? "border-sev-critical/40 bg-sev-critical/5"
           : isCompleted
@@ -76,11 +76,11 @@ export function ScanStatusPanel({
       {!isFailed && !isCompleted && !isReadyForScan && (
         <div className="mt-3 rounded-lg border border-accent/30 bg-accent/5 p-3 text-xs">
           <div className="flex items-center gap-2 font-medium text-foreground">
-            <Loader2 className="size-3.5 animate-spin text-accent" />
+            <Loader2 className="size-3.5 motion-safe:animate-spin text-accent" />
             {job.status === "queued" ? (
-              <span>Queued — Waiting for GitHub Actions runner…</span>
+              <span>Queued for a worker…</span>
             ) : job.status === "retrieving" ? (
-              <span>Downloading &amp; extracting repository snapshot…</span>
+              <span>Retrieving the GitHub commit…</span>
             ) : isScanning ? (
               <span>Running 3 security engines in parallel (Gitleaks, Semgrep, OSV-Scanner)…</span>
             ) : (
@@ -89,7 +89,7 @@ export function ScanStatusPanel({
           </div>
           <p className="mt-1 font-mono text-[11px] text-muted">
             {job.status === "queued"
-              ? "Scan job submitted. Runner startup and queue wait depend on GitHub Actions availability."
+              ? "You can return to this scan from Reports while the worker starts."
               : job.status === "retrieving"
                 ? "Streaming tarball snapshot from GitHub API and extracting with safety limits."
                 : "Scanning code for leaked secrets, static security flaws, and vulnerable dependencies."}
@@ -113,7 +113,7 @@ export function ScanStatusPanel({
               )}
             >
               {job.status === "retrieving" ? (
-                <Loader2 className="size-4 animate-spin text-accent" aria-hidden />
+                <Loader2 className="size-4 motion-safe:animate-spin text-accent" aria-hidden />
               ) : job.retrieval || isScanning || isCompleted ? (
                 <CheckCircle2 className="size-4 text-accent" aria-hidden />
               ) : (
@@ -136,13 +136,13 @@ export function ScanStatusPanel({
               )}
             >
               {isScanning ? (
-                <Loader2 className="size-4 animate-spin text-accent" aria-hidden />
+                <Loader2 className="size-4 motion-safe:animate-spin text-accent" aria-hidden />
               ) : isCompleted ? (
                 <CheckCircle2 className="size-4 text-accent" aria-hidden />
               ) : (
                 <CircleDashed className="size-4" aria-hidden />
               )}
-              <span className="font-medium">2. 3-Engine Analysis</span>
+              <span className="font-medium">2. Analysis</span>
             </div>
 
             {/* Step 3: Report */}
@@ -159,7 +159,7 @@ export function ScanStatusPanel({
               ) : (
                 <CircleDashed className="size-4" aria-hidden />
               )}
-              <span>3. Verified Report</span>
+              <span>3. Scan report</span>
             </div>
           </div>
 
@@ -167,7 +167,7 @@ export function ScanStatusPanel({
           {(isScanning || isCompleted) && job.scanners && (
             <div className="mt-3 rounded-lg border border-line bg-surface/60 p-3">
               <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Active Security Engines</p>
-              <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              <div className="mt-2 grid gap-2 xl:grid-cols-3">
                 {/* Gitleaks */}
                 <div className="flex items-center justify-between rounded border border-line/80 px-2.5 py-1.5 font-mono text-xs">
                   <span className="flex items-center gap-1.5 text-muted">
@@ -181,7 +181,7 @@ export function ScanStatusPanel({
                     <span className="text-sev-critical">⚠ error</span>
                   ) : (
                     <span className="flex items-center gap-1 text-muted">
-                      <Loader2 className="size-3 animate-spin text-accent" /> scanning
+                      <Loader2 className="size-3 motion-safe:animate-spin text-accent" /> scanning
                     </span>
                   )}
                 </div>
@@ -199,7 +199,7 @@ export function ScanStatusPanel({
                     <span className="text-sev-critical">⚠ error</span>
                   ) : (
                     <span className="flex items-center gap-1 text-muted">
-                      <Loader2 className="size-3 animate-spin text-accent" /> scanning
+                      <Loader2 className="size-3 motion-safe:animate-spin text-accent" /> scanning
                     </span>
                   )}
                 </div>
@@ -217,7 +217,7 @@ export function ScanStatusPanel({
                     <span className="text-sev-critical">⚠ error</span>
                   ) : (
                     <span className="flex items-center gap-1 text-muted">
-                      <Loader2 className="size-3 animate-spin text-accent" /> scanning
+                      <Loader2 className="size-3 motion-safe:animate-spin text-accent" /> scanning
                     </span>
                   )}
                 </div>
@@ -267,12 +267,12 @@ export function ScanStatusPanel({
                     : "Scan Completed — No Findings Detected"}
               </h2>
             </div>
-            <Button href={`/report/${job.id}`} className="h-8 px-3.5 text-xs">
+            <Button href={`/report/${job.id}`} className="min-h-11 px-3.5 text-sm">
               View Security Report <ArrowRight className="size-3.5" aria-hidden />
             </Button>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 pt-1">
+          <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
             <div className="rounded border border-line p-2 text-center">
               <span className="font-mono text-[10px] uppercase text-muted block">Critical</span>
               <span className="font-display text-lg font-bold text-sev-critical">{job.summary.critical}</span>
@@ -299,8 +299,9 @@ export function ScanStatusPanel({
               : "Findings have been normalized with redacted evidence. Never commit raw secrets or vulnerable dependencies."}
           </p>
 
-          <div className="pt-1">
-            <Button variant="ghost" onClick={onReset} className="h-7 px-0 text-xs text-accent">
+          <div className="flex flex-wrap items-center gap-x-3 pt-1">
+            {job.repository.commitSha && <Button href={`/launch-tools?report=${job.id}&tool=checklist`} variant="secondary" className="min-h-11 px-3 text-xs">Plan an AI checklist</Button>}
+            <Button variant="ghost" onClick={onReset} className="min-h-11 px-2 text-xs text-accent">
               Scan another repository
             </Button>
           </div>

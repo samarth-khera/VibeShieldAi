@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { checkLibrary, templateChecklist, type ChecklistResult, type CheckId } from "@/lib/launch-tools";
 import { getLlmProvider } from "../ai/client";
+import { isQuotaExhaustedError } from "../ai/gemini-provider";
+import { log } from "../errors";
 import { checkAiQuotaAndCircuitBreaker, recordAiRequest } from "../ai/circuit-breaker";
 import { redactText } from "../scanners/redact";
 
@@ -35,15 +37,21 @@ export async function tailorChecklist(
         properties: { checks: { type: "array", items: { type: "string", enum: Object.keys(checkLibrary) }, minItems: 3, maxItems: 5 } },
         required: ["checks"],
       },
-      maxTokens: 220,
-      timeoutMs: 9500,
+      maxTokens: 512,
+      timeoutMs: 27000,
+      correlationId: scanJobId,
     });
     const checks = [...new Set(schema.parse(JSON.parse(raw)).checks)];
     if (checks.length < 3) throw new Error("Insufficient checklist suggestions");
     success = true;
     return { checks, source: "ai" };
-  } catch {
-    return { ...base, note: "AI did not return a checklist. This checklist uses the selected template." };
+  } catch (error) {
+    const quotaReached = isQuotaExhaustedError(error);
+    const timeout = error instanceof Error && /timed out/i.test(error.message);
+    const reason = quotaReached ? "quota" : timeout ? "timeout" : "provider_or_output";
+    log("warn", "checklist_ai_fallback", { model: provider.getModelName(), reason, scanJobId });
+    const message = quotaReached ? "AI capacity is temporarily limited." : timeout ? "AI took too long to respond." : "AI did not return a usable checklist.";
+    return { ...base, note: `${message} This checklist uses the selected template.` };
   } finally {
     await recordAiRequest({ clientIpHash, scanJobId, action: "checklist", success }).catch(() => undefined);
   }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, ClipboardCheck, FileSearch, GitCompareArrows, SearchCode } from "lucide-react";
+import { ArrowRight, ClipboardCheck, FileSearch, GitBranch, GitCompareArrows, Plus, SearchCode, Sparkles } from "lucide-react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import type { LaunchMode } from "@/lib/launch-tools";
@@ -44,6 +44,7 @@ export function LaunchWorkspace({ initialReport, initialMode = "checklist" }: { 
   const current = selection?.id === reportId ? selection : null;
   const job = current?.job;
   const canRun = Boolean(job?.viewer?.isOwner && job.repository.commitSha);
+  const checklistReady = canRun && (job?.status === "completed" || job?.status === "completed_with_warnings");
 
   function choose(value: string) {
     const parsed = reportIdFrom(value);
@@ -68,7 +69,7 @@ export function LaunchWorkspace({ initialReport, initialMode = "checklist" }: { 
   return (
     <>
       <LayoutGroup id={id}>
-        <div role="tablist" aria-label="Launch tools" className="mb-5 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-elevated p-1 lg:grid-cols-4">
+        <div role="tablist" aria-label="Launch tools" className="workroom-launch-tabs mb-5 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-elevated p-1 lg:grid-cols-4">
           {tools.map(({ label, icon: Icon }, index) => (
             <button key={label} id={`${id}-tab-${index}`} type="button" role="tab"
               aria-controls={`${id}-panel-${index}`} aria-selected={index === active} tabIndex={index === active ? 0 : -1}
@@ -76,43 +77,54 @@ export function LaunchWorkspace({ initialReport, initialMode = "checklist" }: { 
               onKeyDown={(event) => onKey(event, index)} onClick={() => setActive(index)}
               className="relative isolate flex min-h-12 cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm font-semibold text-muted aria-selected:text-foreground sm:px-4">
               {index === active && <motion.span layoutId={reduced ? undefined : "launch-tool"} aria-hidden
-                className="absolute inset-0 -z-10 rounded-xl border border-line bg-surface shadow-xs" transition={{ duration: 0.2, ease: "easeOut" }} />}
+                className="absolute inset-0 -z-10 rounded-xl border border-line bg-brand-lime" transition={{ duration: reduced ? 0 : 0.2, ease: "easeOut" }} />}
               <Icon size={17} className="shrink-0" aria-hidden />{label}
             </button>
           ))}
         </div>
       </LayoutGroup>
 
-      <section aria-labelledby={`${id}-repo`} className="mb-5 rounded-2xl border border-line bg-surface px-5 py-4 sm:px-7">
-        <h2 id={`${id}-repo`} className="text-base font-semibold">{active === 0 ? "Add a report to tailor the checklist" : "Choose a repository report"}</h2>
-        <p className={muted}>{active === 0 ? "Create a checklist below, or open a completed report you own to tailor it with AI." : "Open a report from a scan you started to use evidence from that commit."}</p>
-        <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); choose(input); }}>
-          <label className="min-w-40 flex-1 text-sm font-semibold">Report link or ID
-            <input className={`block ${field}`} value={input} onChange={(event) => setInput(event.target.value)} placeholder="/report/…" maxLength={240} />
-          </label>
-          <Button type="submit" size="lg" variant="secondary">Open report <ArrowRight size={15} aria-hidden /></Button>
-          {recent.length > 0 && <label className="min-w-36 flex-1 text-sm font-semibold">Recent reports
-            <select className={`block ${field}`} value={recent.includes(reportId) ? reportId : ""} onChange={(event) => choose(event.target.value)}>
-              <option disabled value="">Choose a report</option>
-              {recent.map((item) => <option key={item} value={item}>Report {item.slice(0, 8)}</option>)}
-            </select>
-          </label>}
-        </form>
-        {(selectionError || current?.error) && <p role="alert" className="mt-2 text-sm text-sev-critical">{selectionError || current?.error}</p>}
-        {reportId && !current && <p role="status" className={`mt-2 ${muted}`}>Loading the report…</p>}
-        {job && <p role="status" className={`mt-2 wrap-anywhere ${muted}`}>
-          <Link href={`/report/${reportId}`} className={textLink}>{job.repository.owner}/{job.repository.name}</Link>
-          {job.repository.commitSha && ` · ${job.repository.commitSha.slice(0, 8)}`}
-          {!job.viewer?.isOwner ? " · Open this in the browser that started the scan to run tools." :
-            !job.repository.commitSha ? " · Wait for the scan to identify a commit." : ""}
-        </p>}
-        {!reportId && <Link className={`mt-2 inline-flex min-h-9 items-center text-sm ${textLink}`} href="/scan">Start a repository scan</Link>}
-      </section>
+      <details open={Boolean(reportId) || active !== 0 || undefined} className="workroom-launch-context mb-5 rounded-2xl">
+        <summary className="flex min-h-13 cursor-pointer flex-wrap items-center justify-between gap-2 rounded-2xl px-5 py-3 sm:px-7">
+          <span className="inline-flex items-center gap-2 font-display text-lg font-bold">
+            <GitBranch size={18} className="text-brand-lime" aria-hidden /> {reportId || active !== 0 ? "Repository report" : "Attach a scan report"}
+          </span>
+          {checklistReady && active === 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-lime px-2.5 py-1 text-xs font-semibold text-foreground"><Sparkles size={13} aria-hidden /> AI checklist available</span>
+          )}
+          <Plus size={17} className="workroom-context-toggle text-brand-lime" aria-hidden />
+        </summary>
+        <div className="px-5 pb-5 sm:px-7">
+          <p className={`mt-1 ${muted}`}>{active === 0 ? "Open a completed scan you started to tailor a test checklist with AI." : "Open a report from a scan you started to use evidence from that commit."}</p>
+          <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); choose(input); }}>
+            <label className="min-w-40 flex-1 text-sm font-semibold">Report link or ID
+              <input className={`block ${field}`} value={input} onChange={(event) => setInput(event.target.value)} placeholder="/report/…" maxLength={240} />
+            </label>
+            <Button type="submit" size="lg" className="border border-white/30 bg-white/12 text-white hover:bg-white/20">Open report <ArrowRight size={15} aria-hidden /></Button>
+            {recent.length > 0 && <label className="min-w-36 flex-1 text-sm font-semibold">Recent reports
+              <select className={`block ${field}`} value={recent.includes(reportId) ? reportId : ""} onChange={(event) => choose(event.target.value)}>
+                <option disabled value="">Choose a report</option>
+                {recent.map((item) => <option key={item} value={item}>Report {item.slice(0, 8)}</option>)}
+              </select>
+            </label>}
+          </form>
+          {(selectionError || current?.error) && <p role="alert" className="mt-2 text-sm !text-[#ffafb5]">{selectionError || current?.error}</p>}
+          {reportId && !current && <p role="status" className={`mt-2 ${muted}`}>Loading the report…</p>}
+          {job && <p role="status" className={`mt-2 wrap-anywhere ${muted}`}>
+            <Link href={`/report/${reportId}`} className={textLink}>{job.repository.owner}/{job.repository.name}</Link>
+            {job.repository.commitSha && ` · ${job.repository.commitSha.slice(0, 8)}`}
+            {!job.viewer?.isOwner ? " · Open this in the browser that started the scan to run tools." :
+              !job.repository.commitSha ? " · Wait for the scan to identify a commit." :
+              active === 0 && !checklistReady ? " · Open this report again after the scan completes to use AI." : ""}
+          </p>}
+          {!reportId && <Link className={`mt-2 inline-flex min-h-9 items-center text-sm ${textLink}`} href="/scan">Start a repository scan</Link>}
+        </div>
+      </details>
 
       {tools.map(({ Panel }, index) => (
         <div key={index} role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={active !== index}>
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)]">
-            <Panel key={reportId} reportId={reportId} canRun={canRun} />
+            <Panel key={reportId} reportId={reportId} canRun={index === 0 ? checklistReady : canRun} />
           </div>
         </div>
       ))}

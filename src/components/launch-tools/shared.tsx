@@ -45,8 +45,8 @@ export function ToolForm({ id, title, description, onSubmit, children }: {
   id: string; title: string; description: string; onSubmit: React.FormEventHandler<HTMLFormElement>; children: ReactNode;
 }) {
   return (
-    <form aria-labelledby={id} onSubmit={onSubmit} className="min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-7">
-      <h2 id={id} className="text-2xl font-semibold tracking-tight">{title}</h2>
+    <form aria-labelledby={id} onSubmit={onSubmit} className="workroom-panel min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-7">
+      <h2 id={id} className="font-display text-2xl font-bold tracking-tight">{title}</h2>
       <p className={`mt-2 ${muted}`}>{description}</p>
       <div className="mt-5 grid gap-4">{children}</div>
     </form>
@@ -55,7 +55,7 @@ export function ToolForm({ id, title, description, onSubmit, children }: {
 
 export function ToolSubmit({ label, disabled, busy }: { label: string; disabled: boolean; busy: boolean }) {
   return (
-    <Button className="w-fit max-w-full" size="lg" type="submit" disabled={disabled || busy}>
+    <Button className="w-fit max-w-full bg-brand-lime text-foreground hover:bg-[var(--brand-lime-hover)]" size="lg" type="submit" disabled={disabled || busy}>
       {busy && <Loader2 size={16} className="motion-safe:animate-spin" aria-hidden />}{label}
     </Button>
   );
@@ -66,14 +66,14 @@ export function ToolOutput({ title, empty, busy, error, children }: {
 }) {
   const reduced = useReducedMotion();
   return (
-    <section aria-label={title} aria-busy={busy || undefined} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
-      <h3 className="bg-accent px-5 py-4 text-lg font-semibold text-accent-fg sm:px-7">{title}</h3>
+    <section aria-label={title} aria-busy={busy || undefined} className="workroom-panel min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
+      <h3 className="bg-accent px-5 py-4 font-display text-lg font-bold text-accent-fg sm:px-7">{title}</h3>
       <div className="p-5 sm:p-7">
         {busy && <p role="status" className={muted}>Working on your request…</p>}
         {error && <p role="alert" className="text-sm text-sev-critical">{error}</p>}
         {!busy && !error && (children ? (
-          <motion.div initial={{ opacity: 0, y: reduced ? 0 : 5 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.12 : 0.22, ease: "easeOut" }}>{children}</motion.div>
+          <motion.div initial={reduced ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduced ? 0 : 0.22, ease: "easeOut" }}>{children}</motion.div>
         ) : <p className={muted}>{empty}</p>)}
       </div>
     </section>
