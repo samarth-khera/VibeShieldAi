@@ -17,7 +17,6 @@ describe("website smoke checks", () => {
   });
 
   it("evaluates only the selected checks from a single credential-free response", async () => {
-    vi.stubGlobal("window", { location: { origin: "https://vibeshield.ai" } });
     const fetch = vi.fn().mockResolvedValue(new Response("hello", {
       status: 200,
       headers: { "Content-Type": "text/plain" },
@@ -31,12 +30,12 @@ describe("website smoke checks", () => {
     ]);
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledWith(target, expect.objectContaining({
-      mode: "cors", credentials: "omit", redirect: "error", headers: { "X-VibeShield-Test": "1" },
+      method: "GET", mode: "cors", credentials: "omit", redirect: "error",
     }));
+    expect(fetch.mock.calls[0][1]).not.toHaveProperty("headers");
   });
 
   it("reports a blocked response when the browser has no evidence", async () => {
-    vi.stubGlobal("window", { location: { origin: "https://vibeshield.ai" } });
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
     await expect(runWebsiteChecks(parseWebsiteTarget("https://staging.acme.dev/"), ["availability"], 1500))
       .rejects.toThrow("The browser could not read");

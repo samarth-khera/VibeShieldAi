@@ -41,7 +41,6 @@ export async function runWebsiteChecks(target: URL, checks: WebsiteCheckId[], bu
       redirect: "error",
       cache: "no-store",
       signal: AbortSignal.timeout(9000),
-      headers: target.origin === window.location.origin ? undefined : { "X-VibeShield-Test": "1" },
     });
   } catch {
     throw new Error("The browser could not read this URL. Check the address, redirects, TLS, and CORS settings and try again.");

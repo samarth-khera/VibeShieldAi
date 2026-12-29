@@ -1,19 +1,20 @@
 import { Footer } from "@/components/site/footer";
 import { Navbar, type WorkspaceRoute } from "@/components/site/navbar";
 
-export function WorkspacePage({ route, title, description, children, action, compact = false }: {
+export function WorkspacePage({ route, title, description, children, action, compact = false, className = "" }: {
   route: WorkspaceRoute;
   title: string;
   description: string;
   children: React.ReactNode;
   action?: React.ReactNode;
   compact?: boolean;
+  className?: string;
 }) {
   return (
     <>
       <Navbar activeRoute={route} />
-      <main id="main-content" tabIndex={-1} className="flex-1">
-        <header className="relative isolate border-b border-line bg-elevated">
+      <main id="main-content" tabIndex={-1} className={`flex-1 ${className}`}>
+        <header className="workspace-header relative isolate border-b border-line bg-elevated">
           <div className="bg-grid pointer-events-none absolute inset-0 -z-10" aria-hidden />
           <div className={`mx-auto flex w-[min(calc(100%_-_2.5rem),80rem)] flex-wrap items-end justify-between gap-4 ${compact ? "py-6 sm:py-9" : "py-11 sm:py-15 lg:py-18"}`}>
             <div>
