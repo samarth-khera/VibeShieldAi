@@ -1,60 +1,48 @@
 # VibeShield AI
 
-> **Zero-Cost, Multi-Scanner Public GitHub Repository Security Auditor & AI Remediation Engine**
-> Live at [https://vibeshield-ai-phi.vercel.app](https://vibeshield-ai-phi.vercel.app/)
+VibeShield helps developers review a GitHub commit before shipping. It scans the repository for exposed secrets, risky code patterns, and known dependency vulnerabilities, then gives you a report tied to the exact commit. You can review proposed fixes, open a verified fix pull request, and decide what to test before release.
 
-## Key Capabilities
+[Open VibeShield](https://vibeshield-ai-phi.vercel.app/) · [Start a scan](https://vibeshield-ai-phi.vercel.app/scan) · [Explore a sample report](https://vibeshield-ai-phi.vercel.app/demo-report)
 
-1. **Real Security Scanners Running in Parallel**:
-   - **Gitleaks**: Secrets and credential scanning across files and git history.
-   - **Semgrep**: AST-based static application security testing (SAST) for insecure patterns and injection vulnerabilities.
-   - **OSV-Scanner**: Open Source Vulnerability scanner checking dependencies against Google's OSV database.
-2. **Scan Execution Independent of AI**:
-   - Scans run in an isolated ephemeral environment via GitHub Actions.
-   - Reports and findings are delivered and displayed as soon as the scanners finish (~10-20 seconds), without waiting for AI.
-3. **On-Demand AI Security Analyst (Google Gemini 2.5 Flash)**:
-   - Server-side explanations powered by the official `@google/genai` SDK.
-   - Strictly bounded finding context, zero repo archive uploads, robust prompt-injection defenses.
-   - Explanations are cached in PostgreSQL to eliminate duplicate AI calls.
-4. **Zero-Billing Guardrails & Circuit Breaker**:
-   - Designed for Google AI Studio Free Tier (₹0 billing).
-   - Atomic PostgreSQL quotas (per-IP hourly, per-IP daily, global daily cap).
-   - Automatic global circuit breaker trips on `429 RESOURCE_EXHAUSTED` to halt upstream requests and prevent retry storms.
-   - Administrative inspection and reset via `/api/admin/circuit-breaker`.
-5. **Approved AI Remediation & Sandbox Verification**:
-   - Surgical unified git diff generation with anti-traversal safety validation.
-   - Explicit human review and approval required before applying fixes.
-   - Isolated sandbox rescan verification to confirm vulnerability resolution without regressions.
+![VibeShield homepage with the GitHub connection, public scan, and product tour controls](docs/screenshots/homepage.jpg)
 
-## Scan, test, and review
+## How it works
 
-- **Scan** connects GitHub and lets you choose an authorized repository. Anyone can also paste a public repository URL. See [GitHub App setup](docs/github-app-setup.md) for OAuth and private scan configuration.
-- **Testing** runs the selected HTTPS, content type, visible header, and single-request timing checks from the browser. For an external staging host, allow the VibeShield origin with `Access-Control-Allow-Origin`. Expose `Strict-Transport-Security`, `Content-Security-Policy`, and `X-Content-Type-Options` if the page should report them. The request uses no credentials and follows no redirects.
-- **Testing** can also open a scan report and read GitHub CI results for its exact commit. Build, unit, integration, browser, and load tests run in the repository's configured CI. Private CI results require the GitHub App's optional **Checks: Read-only** repository permission. Published fixes support before-and-after comparisons in the scan report.
-- **Reports** loads recent scan data from the existing Postgres-backed API. The report IDs are saved in the current browser, and existing report URLs can be opened directly.
+1. **Choose a repository.** Paste a public GitHub URL or connect GitHub and select a repository authorized for the VibeShield GitHub App.
+2. **Read the findings.** Gitleaks looks for exposed credentials, Semgrep checks for risky code patterns, and OSV-Scanner checks dependency manifests. The report shows the scanned commit, the findings, and which scanners completed.
+3. **Review a fix.** Preview a supported change as a diff. In review mode, you can download the patch. With write access, approve the exact diff for an isolated rescan. If verification passes, VibeShield can open a pull request on a new branch for your review.
+4. **Check the release.** Run selected website smoke checks, see the GitHub CI results published for the scanned commit, or generate a Gemini-assisted checklist for a feature you describe.
 
-## Documentation
-- [Gemini Free-Tier Setup & Zero-Billing Guide](docs/gemini-setup.md)
+| [Scan](https://vibeshield-ai-phi.vercel.app/scan) | [Testing](https://vibeshield-ai-phi.vercel.app/testing) |
+| --- | --- |
+| ![Scan workspace showing the repository URL form and scanner coverage](docs/screenshots/scan.jpg) | ![Testing workspace showing website smoke checks and results](docs/screenshots/testing.jpg) |
+
+## What the results cover
+
+- **Repository scans** analyze a snapshot of the selected commit. Workers run Gitleaks, Semgrep, and OSV-Scanner independently of Gemini. Reports show failed or incomplete scanner coverage alongside findings.
+- **Fix verification** reapplies the approved diff and reruns the security scanners. Use your project’s build and test suite to check application behavior before merging. Supported npm dependency patches are generated from package metadata and the lockfile.
+- **Website checks** cover HTTPS responses, HTML content type, browser-visible security headers, and single-request timing. Cross-origin checks require the target to allow the VibeShield origin with CORS. To report security headers, expose them with `Access-Control-Expose-Headers`. Requests use no credentials and do not follow redirects.
+- **CI and checklists** show different kinds of evidence. Repository CI displays checks already published by GitHub for that commit. Those may include build, unit, browser, or load tests configured in your own CI. AI checklists suggest steps for you to run and track.
 
 ## Development
 
+The web app uses Next.js and TypeScript, with Prisma and PostgreSQL for persistent data. Gemini powers on-demand analysis and feature checklists. Production scanning can use a GitHub Actions worker or a persistent worker.
+
+Use Node.js 22 or newer and a PostgreSQL database. Copy `.env.example` to `.env` and set `DATABASE_URL` before running migrations.
+
 ```bash
-# Install dependencies
-npm install
-
-# Run database migrations
+npm ci
+cp .env.example .env
 npm run db:migrate:dev
-
-# Run tests
-npm test
-
-# Run typecheck & linter
-npm run typecheck
-npm run lint
-
-# Start local Next.js dev server
 npm run dev
 ```
 
+Open [localhost:3100](http://localhost:3100). Run `npm run typecheck`, `npm run lint`, and `npm test` to check changes. Real scanner tests require Gitleaks, Semgrep, and OSV-Scanner.
+
+- [GitHub App setup](docs/github-app-setup.md) covers OAuth, repository access, private scans, and the optional permission for private CI results.
+- [Gemini setup](docs/gemini-setup.md) covers provider configuration, quotas, caching, and the circuit breaker.
+- [Scanner worker workflow](.github/workflows/scanner-worker.yml) shows how scan and verification jobs run in GitHub Actions.
+
 ## License
-MIT
+
+[MIT](LICENSE)
