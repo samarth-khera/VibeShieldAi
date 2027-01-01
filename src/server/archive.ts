@@ -1,7 +1,7 @@
-import { createWriteStream } from "node:fs";
-import { mkdir } from "node:fs/promises";
+import { mkdir, open, type FileHandle } from "node:fs/promises";
 import path from "node:path";
-import { Readable, Transform, pipeline } from "node:stream";
+import { type Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
 import { Parser } from "tar";
 import { RetrievalError } from "./errors";
@@ -33,12 +33,11 @@ export function safeEntryPath(root: string, entryPath: string): string | null {
   return resolved;
 }
 
-function counter(max: number, category: string, message: string, bump: (n: number) => void): Transform {
+function counter(max: number, category: string, message: string): Transform {
   let total = 0;
   return new Transform({
     transform(chunk: Buffer, _enc, cb) {
       total += chunk.length;
-      bump(chunk.length);
       if (total > max) return cb(reject(category, message));
       cb(null, chunk);
     },
@@ -53,79 +52,62 @@ function counter(max: number, category: string, message: string, bump: (n: numbe
 export async function extractArchiveSafely(source: Readable, root: string, limits: ArchiveLimits): Promise<ArchiveStats> {
   await mkdir(root, { recursive: true, mode: 0o700 });
   const stats: ArchiveStats = { fileCount: 0, unpackedBytes: 0, skippedLinks: 0 };
-  let failure: RetrievalError | null = null;
-  const writes: Promise<void>[] = [];
+  const parser = new Parser({ strict: false });
+  let file: FileHandle | undefined;
 
-  const fail = (err: RetrievalError) => {
-    if (!failure) {
-      failure = err;
-      source.destroy(err);
-    }
-  };
-
-  const parser = new Parser({
-    strict: false,
-    onReadEntry: (entry) => {
-      if (failure) return void entry.resume();
-      try {
-        const type = entry.type;
+  async function writeEntries() {
+    for (let event; (event = parser.next()); ) {
+      if (event.type === "entryEnd") {
+        const completed = file;
+        file = undefined;
+        await completed?.close();
+      } else if (event.type === "body") {
+        await file?.writeFile(event.data);
+      } else if (event.type === "entry") {
+        const { type, path: entryPath, size } = event.entry;
         if (type === "SymbolicLink" || type === "Link") {
           stats.skippedLinks++;
-          return void entry.resume();
+          continue;
         }
         if (type !== "File" && type !== "OldFile" && type !== "ContiguousFile" && type !== "Directory") {
           throw reject("unsafe_entry", "Archive contains an unsupported entry type.");
         }
-        const dest = safeEntryPath(root, entry.path);
-        if (!dest) return void entry.resume();
+        const dest = safeEntryPath(root, entryPath);
+        if (!dest || event.entry.ignore) continue;
         if (type === "Directory") {
-          writes.push(mkdir(dest, { recursive: true, mode: 0o700 }).then(() => undefined));
-          return void entry.resume();
+          await mkdir(dest, { recursive: true, mode: 0o700 });
+          continue;
         }
-        stats.fileCount++;
-        stats.unpackedBytes += entry.size;
-        if (stats.fileCount > limits.maxFileCount) throw reject("file_count", "Repository has too many files.");
+        if (++stats.fileCount > limits.maxFileCount) throw reject("file_count", "Repository has too many files.");
+        stats.unpackedBytes += size;
         if (stats.unpackedBytes > limits.maxUnpackedBytes) throw reject("unpacked_size", "Repository is too large once unpacked.");
-        writes.push(
-          mkdir(path.dirname(dest), { recursive: true, mode: 0o700 }).then(
-            () =>
-              new Promise<void>((resolve, reject2) => {
-                const ws = createWriteStream(dest, { flags: "wx", mode: 0o600 });
-                ws.on("error", reject2);
-                ws.on("finish", resolve);
-                entry.on("error", reject2);
-                entry.pipe(ws);
-              }),
-          ),
-        );
-      } catch (e) {
-        fail(e instanceof RetrievalError ? e : reject("unsafe_entry", "Archive could not be processed safely."));
-        entry.resume();
+        await mkdir(path.dirname(dest), { recursive: true, mode: 0o700 });
+        file = await open(dest, "wx", 0o600);
       }
-    },
-  });
-
-  let compressed = 0;
-  try {
-    await new Promise<void>((resolve, rej) => {
-      pipeline(
-        source,
-        counter(limits.maxArchiveBytes, "archive_too_large", "Repository archive exceeds the size limit.", (n) => (compressed += n)),
-        createGunzip(),
-        // Bound decompressed bytes (tar headers/padding included) to defeat decompression bombs.
-        counter(limits.maxUnpackedBytes + 64 * 1024 * 1024, "unpacked_size", "Repository is too large once unpacked.", () => undefined),
-        parser,
-        (err) => (err ? rej(err) : resolve()),
-      );
-    });
-    await Promise.all(writes);
-  } catch (err) {
-    await Promise.allSettled(writes);
-    if (failure) throw failure;
-    if (err instanceof RetrievalError) throw err;
-    throw new RetrievalError("download_failed", "archive_corrupt", "Repository archive could not be read.");
+    }
   }
-  if (failure) throw failure;
-  void compressed;
+
+  try {
+    await pipeline(
+      source,
+      counter(limits.maxArchiveBytes, "archive_too_large", "Repository archive exceeds the size limit."),
+      createGunzip(),
+      // Count archive headers and padding as well as file bodies.
+      counter(limits.maxUnpackedBytes + 64 * 1024 * 1024, "unpacked_size", "Repository is too large once unpacked."),
+      async (chunks: AsyncIterable<Uint8Array>) => {
+        for await (const chunk of chunks) {
+          parser.push(chunk);
+          await writeEntries();
+        }
+        parser.end();
+        await writeEntries();
+      },
+    );
+  } catch (error) {
+    if (error instanceof RetrievalError) throw error;
+    throw new RetrievalError("download_failed", "archive_corrupt", "Repository archive could not be read.");
+  } finally {
+    await file?.close().catch(() => undefined);
+  }
   return stats;
 }

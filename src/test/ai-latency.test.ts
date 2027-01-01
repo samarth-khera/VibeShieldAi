@@ -62,12 +62,14 @@ describe("Gemini request lifecycle", () => {
     expect(quota.calls).toHaveLength(1);
   });
 
-  it("disables thinking for 2.5 Flash so thinking tokens do not consume the output budget", async () => {
+  it("migrates the legacy Flash configuration without passing a thinking budget", async () => {
     const flash = providerWith(async () => okResponse(), { modelName: "gemini-2.5-flash" });
     await flash.provider.generateText({ system: "s", userPrompt: "u" });
-    expect(flash.calls[0][0].config.thinkingConfig).toEqual({ thinkingBudget: 0 });
+    expect(flash.provider.getModelName()).toBe("gemini-3.5-flash-lite");
+    expect(flash.calls[0][0].config.thinkingConfig).toBeUndefined();
 
     expect(resolveThinkingBudget("gemini-2.5-pro")).toBeUndefined();
+    expect(resolveThinkingBudget("gemini-2.5-flash")).toBe(0);
     vi.stubEnv("AI_THINKING_BUDGET", "256");
     expect(resolveThinkingBudget("gemini-2.5-flash")).toBe(256);
   });

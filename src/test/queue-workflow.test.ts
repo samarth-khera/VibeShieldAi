@@ -177,6 +177,12 @@ describe("Scanner worker workflow definition", () => {
     expect(yml).not.toMatch(/prisma generate/);
   });
 
+  it("scopes the GitHub read token to the scanner worker step", () => {
+    expect(workflowLevel).toMatch(/permissions:\s*\n\s*contents: read/);
+    expect(workflowLevel).not.toContain("GITHUB_TOKEN:");
+    expect(yml).toMatch(/- name: Execute scanner worker[\s\S]*?GITHUB_TOKEN: \$\{\{ github\.token \}\}[\s\S]*?run: npx --no-install tsx scripts\/run-actions-worker\.ts/);
+  });
+
   it("always reports setup failures and cancellations so jobs cannot stay pending", () => {
     expect(yml).toMatch(/if: failure\(\) \|\| cancelled\(\)\s*\n[\s\S]*?post-worker-status\.mjs failed/);
     expect(yml).toMatch(/post-worker-status\.mjs started/);

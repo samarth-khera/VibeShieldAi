@@ -165,11 +165,12 @@ describe("runRetrieval pipeline", () => {
     const repoDir = path.join(staging, "repo-root-sha123");
     await (await import("node:fs/promises")).mkdir(repoDir, { recursive: true });
     await (await import("node:fs/promises")).writeFile(path.join(repoDir, "app.ts"), "export const x = 1;");
-    const chunks: Buffer[] = [];
     const stream = tar.create({ gzip: true, cwd: staging }, ["repo-root-sha123"]);
-    for await (const chunk of stream) chunks.push(chunk as Buffer);
-    await rm(staging, { recursive: true, force: true });
-    return Buffer.concat(chunks);
+    try {
+      return Buffer.from(await new Response(stream).arrayBuffer());
+    } finally {
+      await rm(staging, { recursive: true, force: true });
+    }
   }
 
   it("completes retrieval successfully and marks ready_for_scan", async () => {

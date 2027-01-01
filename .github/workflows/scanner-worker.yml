@@ -118,6 +118,8 @@ jobs:
       - name: Execute scanner worker
         env:
           CALLBACK_SECRET: ${{ secrets.SCAN_CALLBACK_SECRET }}
+          # Authenticate public GitHub API reads with the runner’s contents:read token.
+          GITHUB_TOKEN: ${{ github.token }}
         run: npx --no-install tsx scripts/run-actions-worker.ts
 
       # Ensures a job is never left pending when setup breaks or the run is cancelled. The API
