@@ -32,12 +32,12 @@
 .bb-pill {display:inline-flex;gap:7px;align-items:center;justify-content:center;padding:0 15px;min-height:44px;border-radius:13px;white-space:nowrap;font-weight:750;font-size:.85rem}
 .bb-dark {background:var(--bb-ink);color:#fff}
 .butter-site :focus-visible {outline:3px solid #5858c8;outline-offset:3px}
-.butter-site :where(button,a.bb-pill,a.bb-footer-cta,.workroom-action,.testing-guide-link,.release-github-button,.release-inline-link,.launch-text-link) {
+.butter-site :where(button,a.bb-pill,.workroom-action,.testing-guide-link,.release-github-button,.release-inline-link,.launch-text-link) {
   transition:transform 180ms var(--ease-luxury),box-shadow 180ms var(--ease-luxury),background-color 160ms ease;
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .butter-site :where(button:not(:disabled),a.bb-pill,a.bb-footer-cta,.workroom-action,.testing-guide-link,.release-github-button,.launch-text-link):hover {transform:translateY(-2px);box-shadow:0 4px 0 #0a0b1e24}
-  .butter-site :where(button:not(:disabled),a.bb-pill,a.bb-footer-cta,.workroom-action,.release-github-button):active {transform:translateY(1px) scale(.98);box-shadow:none}
+  .butter-site :where(button:not(:disabled),a.bb-pill,.workroom-action,.testing-guide-link,.release-github-button,.launch-text-link):hover {transform:translateY(-2px);box-shadow:0 4px 0 #0a0b1e24}
+  .butter-site :where(button:not(:disabled),a.bb-pill,.workroom-action,.release-github-button):active {transform:translateY(1px) scale(.98);box-shadow:none}
 }
 .bb-workspace {background:white!important}
 .bb-workspace-header {position:relative;background:var(--bb-yellow);padding-block:44px 96px}
@@ -71,11 +71,8 @@
 .butter-site .story-tinted {background:var(--bb-lavender)}
 .butter-site[data-route="/how-it-works"] .story-tinted {background:var(--bb-mint)}
 .butter-site .editorial-fix,.butter-site .story-dark {background:var(--bb-ink)}
-.butter-site .story-start {background:var(--bb-pink)}
 .butter-site .editorial-primary {background:#fff;border-color:var(--bb-ink)}
 .bb-footer {background:var(--bb-ink);color:white;padding:65px 0}
-.bb-footer strong {font-size:clamp(29px,4vw,55px);font-weight:900;letter-spacing:-.045em}
-.bb-footer-cta {display:flex;justify-content:center;align-items:center;gap:12px;padding:18px;min-height:76px;margin:28px 0 65px;background:white;color:var(--bb-ink);border-radius:26px;font-size:clamp(19px,3vw,30px);font-weight:850}
 .bb-footer nav {display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:16px}
 .bb-footer nav>div {display:grid;gap:10px;font-size:.875rem}
 .bb-footer nav a:hover {text-decoration:underline}

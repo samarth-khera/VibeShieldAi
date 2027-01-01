@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight, KeyRound, Package, Plus, ShieldCheck } from "lucide-react";
 import { ProductPreview } from "@/components/home/product-preview";
 import { EditorialHero } from "@/components/site/editorial-hero";
-import { MarketingShell, StartScanning, StoryLink } from "@/components/site/marketing-shell";
+import { MarketingShell, StoryLink } from "@/components/site/marketing-shell";
 import "../editorial.css";
 
 export const metadata: Metadata = {
@@ -82,7 +82,6 @@ export default function ProductPage() {
           </div>
         </div>
       </section>
-      <StartScanning />
     </MarketingShell>
   );
 }

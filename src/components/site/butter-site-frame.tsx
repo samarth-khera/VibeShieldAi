@@ -19,8 +19,6 @@ export function ButterSiteFrame({route,children}:{route:string;children:React.Re
     {children}
     <footer className="bb-footer">
       <div className="bb-width">
-        <strong>Ready to check your next release?</strong>
-        <Link href="/scan" className="bb-footer-cta">Scan a repository <ArrowRight size={25} aria-hidden/></Link>
         <nav aria-label="Footer">
           <Link className="bb-brand" href="/butter-preview"><ShieldCheck size={22} aria-hidden/>VibeShield</Link>
           <div><Link href="/product">Product</Link><Link href="/how-it-works">How it works</Link><Link href="/about">About</Link></div>

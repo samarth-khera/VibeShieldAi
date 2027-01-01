@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowDown, ArrowRight, FileDiff, GitFork, ShieldCheck, Workflow } from "lucide-react";
 import { EditorialHero } from "@/components/site/editorial-hero";
-import { MarketingShell, StartScanning, StoryLink } from "@/components/site/marketing-shell";
+import { MarketingShell, StoryLink } from "@/components/site/marketing-shell";
 import "../editorial.css";
 
 export const metadata: Metadata = {
@@ -69,7 +69,6 @@ export default function HowItWorksPage() {
           </dl>
         </div>
       </section>
-      <StartScanning />
     </MarketingShell>
   );
 }

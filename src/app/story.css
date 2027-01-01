@@ -30,14 +30,14 @@
 .story-hero .story-title + p { animation: launch-enter 570ms var(--ease-luxury) 90ms backwards; }
 
 .story-section-head { max-width: 63rem; margin-bottom: clamp(1.8rem, 4vw, 3.5rem); }
-.story-section-head > p, .story-split > div > p, .story-prose > p, .story-start p {
+.story-section-head > p, .story-split > div > p, .story-prose > p {
   max-width: 31rem;
   color: var(--launch-muted);
   font-size: clamp(1rem, 1.5vw, 1.125rem);
   line-height: 1.6;
   text-wrap: pretty;
 }
-.story-section-head > p, .story-split > div > :where(h1, h2) + p, .story-start h2 + p { margin-top: 1.1rem; }
+.story-section-head > p, .story-split > div > :where(h1, h2) + p { margin-top: 1.1rem; }
 .story-split > div > p + :where(a, .story-actions) { margin-top: 1rem; }
 .story-prose > p + p { margin-top: 1.1rem; }
 .story-dark .story-split > div > p, .story-dark .story-definitions dd { color: #ddd3c5; }
@@ -107,10 +107,7 @@
 .story-question > p { max-width: 35rem; padding: 0 2rem 1.15rem 0; color: var(--launch-muted); line-height: 1.58; }
 .story-question[open] > p { animation: story-answer-in 230ms var(--ease-luxury) backwards; }
 
-.story-start { padding-block: clamp(3.5rem, 6.5vw, 6.2rem); background: #e7ecd7; }
 .story-start-inner { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1.4rem 3rem; }
-.story-start .story-heading { max-width: 18ch; }
-.story-start .release-github-button { flex-shrink: 0; }
 
 @keyframes story-answer-in { from { opacity: 0; } to { opacity: 1; } }
 

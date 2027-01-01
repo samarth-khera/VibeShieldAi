@@ -88,10 +88,23 @@
 .butter-faq summary span {font-size:36px;font-weight:300;transition:transform .2s}
 .butter-faq [open] summary span {transform:rotate(45deg)}
 .butter-faq details p {padding:0 32px 24px;font-size:18px;line-height:1.55;max-width:60ch}
-.butter-footer {background:var(--butter-ink);color:white;padding:120px 0 80px}
-.butter-footer-title {font-size:clamp(30px,4vw,55px);line-height:1.2;letter-spacing:-.04em}
-.butter-footer-button {display:grid;place-items:center;text-align:center;margin-top:105px;width:100%;min-height:140px;border-radius:48px;background:#fff;color:var(--butter-ink);font-weight:850;font-size:clamp(22px,3.2vw,44px)}
-.butter-footer-grid {display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr;gap:22px;margin-top:230px;align-items:start}
+.butter-footer {background:var(--butter-ink);color:white;padding:clamp(42px,7vw,96px) 0}
+.butter-footer-card {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:24px 36px;
+  padding:clamp(21px,4vw,52px);
+  border-radius:clamp(22px,3vw,38px);
+  background:var(--butter-yellow);
+  color:var(--butter-ink);
+}
+.butter-footer-card h2 {font-size:clamp(27px,4vw,52px);font-weight:900;line-height:1.08;letter-spacing:-.045em}
+.butter-footer-card p {margin-top:12px;max-width:43ch;line-height:1.5}
+.butter-footer .butter-footer-action {min-height:54px;font-weight:800;text-decoration:none}
+.butter-footer-action:active {transform:translateY(1px);box-shadow:none}
+.butter-footer-grid {display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr;gap:22px;margin-top:clamp(42px,7vw,94px);align-items:start}
 .butter-footer-grid>div {display:grid;gap:12px}
 .butter-footer-grid a:not(.butter-logo) {font-size:14px;display:flex;align-items:center;gap:5px}
 .butter-footer-grid h2 {font-weight:800}
@@ -124,12 +137,10 @@
   .butter-wall article {padding:12px}
   .butter-faq summary {min-height:75px;padding:16px 18px}
   .butter-faq details p {padding-inline:18px}
-  .butter-footer {padding-top:70px}
-  .butter-footer-grid {grid-template-columns:1fr 1fr;margin-top:100px}
-  .butter-footer-button {min-height:76px;margin-top:65px;border-radius:28px}
+  .butter-footer-grid {grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce) {
   .butter-marquee>div {animation:none}
   .butter-preview * {transition:none!important}
-  .butter-feature .butter-illustration:hover {transform:none}
+  .butter-feature .butter-illustration:hover,.butter-footer-action:is(:hover,:active) {transform:none}
 }

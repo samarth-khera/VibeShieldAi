@@ -36,7 +36,7 @@ const faq = [
 ];
 const footer = [
   ["Product", [["Overview","/product"],["How it works","/how-it-works"],["Sample report","/demo-report"]]],
-  ["Workspace", [["Scan a repository","/scan"],["Reports","/reports"],["Testing","/testing"],["Launch Tools","/launch-tools"]]],
+  ["Workspace", [["Scan","/scan"],["Reports","/reports"],["Testing","/testing"],["Launch Tools","/launch-tools"]]],
   ["VibeShield", [["About","/about"],["GitHub repository","https://github.com/samarth-khera/VibeShieldAi"]]],
 ] as const;
 
@@ -87,12 +87,19 @@ export default function ButterPreview() {
     </section>
     <footer className="butter-footer">
       <div className="butter-wrap">
-        <p className="butter-footer-title"><strong>Ready to check your next release?</strong><br/>Start with a GitHub repository.</p>
-        <Link href="/scan" className="butter-footer-button">Scan a repository</Link>
-        <div className="butter-footer-grid">
+        <section className="butter-footer-card" aria-labelledby="butter-footer-title">
+          <div>
+            <h2 id="butter-footer-title">Check your next release.</h2>
+            <p>Paste a public GitHub URL or connect GitHub to choose a repository.</p>
+          </div>
+          <Link href="/scan" className="butter-button butter-ink butter-footer-action">
+            <GithubMark size={20}/> Open Scan <ArrowUpRight size={17} aria-hidden/>
+          </Link>
+        </section>
+        <nav className="butter-footer-grid" aria-label="Footer">
           <Link href="/" className="butter-logo"><ShieldCheck size={23}/> VibeShield</Link>
           {footer.map(([title,links])=><div key={title}><h2>{title}</h2>{links.map(([label,href])=><Link key={href} href={href}>{label}{href.startsWith("https")&&<ArrowUpRight size={12}/>}</Link>)}</div>)}
-        </div>
+        </nav>
       </div>
     </footer>
   </PreviewMotion>;

@@ -39,17 +39,3 @@ export function MarketingShell({ route, children }: { route: string; children: R
 export function StoryLink({ href, children }: { href: string; children: React.ReactNode }) {
   return <Link className="launch-text-link" href={href}>{children} <ArrowRight size={16} aria-hidden /></Link>;
 }
-
-export function StartScanning({ title = "Ready to scan a repository?" }: { title?: string }) {
-  return (
-    <section className="story-start" aria-labelledby="start-scan-title">
-      <div className="launch-wrap story-start-inner" data-story-reveal>
-        <div>
-          <h2 id="start-scan-title" className="story-heading">{title}</h2>
-          <p>Connect GitHub to select a repository or start with the URL of a public repo.</p>
-        </div>
-        <Link className="release-github-button" href="/scan">Start a scan <ArrowRight size={17} aria-hidden /></Link>
-      </div>
-    </section>
-  );
-}
