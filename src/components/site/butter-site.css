@@ -109,3 +109,8 @@
 .butter-site .editorial-photo,.butter-site[data-route="/about"] .story-hero-grid .story-art {width:min(100%,1040px);margin-inline:auto}
 .butter-site .editorial-photo img {object-position:center 42%}
 @media(max-width:1050px){.bb-reports-grid {grid-template-columns: minmax(0,1fr)}}
+.bb-report-detail header {border:1px solid var(--bb-ink);border-radius:26px;background:var(--bb-lavender);box-shadow:4px 4px var(--bb-ink)}
+.bb-report-detail header h1 {font-weight:900;font-size:clamp(25px,4.2vw,54px);overflow-wrap:anywhere}
+.bb-report-detail ul[aria-label="Severity summary"] {margin-top:24px}
+.bb-report-detail ul[aria-label="Severity summary"] button {border-radius:17px;background:#fff}
+.bb-report-detail ul[aria-label="Severity summary"] button[aria-pressed="true"] {background:var(--bb-yellow)}
