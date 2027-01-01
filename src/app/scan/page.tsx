@@ -21,15 +21,15 @@ export default function ScanPage() {
     <WorkspacePage route="/scan" className="workroom" compact title="Scan a repository"
       description="Connect GitHub to choose a repository you’ve authorized, or start with a public GitHub URL."
       action={<Link className="workroom-action" href="/reports">View recent reports <ArrowUpRight size={15} aria-hidden /></Link>}>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,.8fr)]">
-        <section aria-labelledby="repo-title" className="workroom-panel min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-8">
+      <div className="bb-scan-grid">
+        <section aria-labelledby="repo-title" className="bb-scan-form workroom-panel min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-8">
           <div className="mb-5 border-b border-line pb-4">
             <h2 id="repo-title" className="font-display text-2xl font-bold tracking-tight">Choose a repository</h2>
             <p className="mt-1 text-sm leading-relaxed text-muted">The report records the exact commit that was scanned.</p>
           </div>
           <GithubSession><ScanForm /></GithubSession>
         </section>
-        <aside aria-labelledby="scope-title" className="scan-scope rounded-2xl p-5 sm:p-7">
+        <aside aria-labelledby="scope-title" className="bb-scan-scope scan-scope rounded-2xl p-5 sm:p-7">
           <h2 id="scope-title" className="font-display text-2xl font-bold tracking-tight">What we look for</h2>
           <ul className="mt-4 divide-y divide-accent-fg/20">
             {scanners.map(({ icon: Icon, name, detail, engine }) => (

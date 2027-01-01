@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { REPO_URL } from "@/components/site/footer";
-import { MarketingShell, StartScanning, StoryLink } from "@/components/site/marketing-shell";
+import { MarketingShell, StoryLink } from "@/components/site/marketing-shell";
 
 export const metadata: Metadata = {
   title: "About | VibeShield AI",
@@ -59,7 +59,6 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <StartScanning />
     </MarketingShell>
   );
 }
