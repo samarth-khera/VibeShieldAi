@@ -1,7 +1,7 @@
 # Multi-stage hardened production Dockerfile for VibeShield AI
 # Provides targets for both the web frontend/API and the isolated scanning worker.
 
-FROM node:20-bookworm-slim AS base
+FROM node:22-bookworm-slim AS base
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -29,7 +29,7 @@ RUN npx prisma generate
 RUN npm run build
 
 # Stage 3: Web Service Target (Unprivileged non-root nextjs user)
-FROM node:20-bookworm-slim AS web
+FROM node:22-bookworm-slim AS web
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3100

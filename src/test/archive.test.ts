@@ -53,13 +53,12 @@ describe("extractArchiveSafely", () => {
       await (await import("node:fs/promises")).mkdir(path.dirname(full), { recursive: true });
       await (await import("node:fs/promises")).writeFile(full, f.content);
     }
-    const chunks: Buffer[] = [];
     const stream = tar.create({ gzip: true, cwd: staging }, ["repo-root"]);
-    for await (const chunk of stream) {
-      chunks.push(chunk as Buffer);
+    try {
+      return Buffer.from(await new Response(stream).arrayBuffer());
+    } finally {
+      await rm(staging, { recursive: true, force: true });
     }
-    await rm(staging, { recursive: true, force: true });
-    return Buffer.concat(chunks);
   }
 
   it("extracts a valid tarball within limits", async () => {
