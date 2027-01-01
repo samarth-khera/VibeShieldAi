@@ -24,7 +24,7 @@ export function MarketingShell({ route, children }: { route: string; children: R
           <Logo />
           <ul className="launch-nav-links">
             {links.map(({ href, label }) => (
-              <li key={href}><Link href={href} aria-current={href === route ? "page" : undefined}>{label}</Link></li>
+              <li key={href}><Link href={href}>{label}</Link></li>
             ))}
           </ul>
           <Link className="release-github-button release-github-compact story-nav-scan" href="/scan">Start a scan <ArrowRight size={15} aria-hidden /></Link>
