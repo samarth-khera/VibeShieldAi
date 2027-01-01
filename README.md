@@ -17,6 +17,22 @@ VibeShield helps developers review a GitHub commit before shipping. It scans the
 | --- | --- |
 | ![Scan workspace showing the repository URL form and scanner coverage](docs/screenshots/scan.jpg) | ![Testing workspace showing website smoke checks and results](docs/screenshots/testing.jpg) |
 
+## After a scan
+
+### Read the report
+
+The report ties findings to a commit and shows what each scanner checked. Use the severity and category filters to narrow the findings before opening one.
+
+![Completed VibeShield scan report showing the scanned commit, scanner coverage, and security findings](docs/screenshots/scan-report.jpg)
+
+### Preview and verify a fix
+
+Open a finding and choose **Preview Proposed Patch** to review the unified diff. In **AI Auto-Fix** mode, you can approve that exact diff and rerun the scanners in an isolated workspace. If verification passes and GitHub write access is authorized, VibeShield opens a pull request for review.
+
+![VibeShield fix preview showing the cross-spawn lockfile diff and the post-fix verification result](docs/screenshots/ai-fix-preview.jpg)
+
+[See the verified example PR](https://github.com/samarth-khera/VibeShieldAi/pull/9). This dependency update resolved three findings and introduced zero new findings in the verification scan.
+
 ## What the results cover
 
 - **Repository scans** analyze a snapshot of the selected commit. Workers run Gitleaks, Semgrep, and OSV-Scanner independently of Gemini. Reports show failed or incomplete scanner coverage alongside findings.
