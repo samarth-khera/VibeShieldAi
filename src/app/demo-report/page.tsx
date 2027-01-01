@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Navbar } from "@/components/site/navbar";
-import { Footer } from "@/components/site/footer";
+import { ButterSiteFrame } from "@/components/site/butter-site-frame";
 import { ReportView } from "@/components/report/report-view";
 
 export const metadata: Metadata = {
@@ -10,12 +9,10 @@ export const metadata: Metadata = {
 
 export default function DemoReportPage() {
   return (
-    <>
-      <Navbar activeRoute="/reports" />
-      <main id="main-content" tabIndex={-1} className="flex-1">
+    <ButterSiteFrame route="/reports">
+      <main id="main-content" tabIndex={-1} className="bb-report-detail flex-1">
         <ReportView />
       </main>
-      <Footer />
-    </>
+    </ButterSiteFrame>
   );
 }

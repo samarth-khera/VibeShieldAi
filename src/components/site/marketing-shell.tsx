@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer } from "./footer";
+import { ButterSiteFrame } from "./butter-site-frame";
 import { Logo } from "./logo";
 import { StoryMotion } from "./story-motion";
 import "@/app/home.css";
@@ -15,6 +16,7 @@ const links = [
 ] as const;
 
 export function MarketingShell({ route, children }: { route: string; children: React.ReactNode }) {
+  if (route !== "/") return <ButterSiteFrame route={route}><StoryMotion>{children}</StoryMotion></ButterSiteFrame>;
   return (
     <>
       <header className="launch-topbar">

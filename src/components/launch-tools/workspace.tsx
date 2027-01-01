@@ -67,9 +67,9 @@ export function LaunchWorkspace({ initialReport, initialMode = "checklist" }: { 
   }
 
   return (
-    <>
+    <div className="bb-launch-grid">
       <LayoutGroup id={id}>
-        <div role="tablist" aria-label="Launch tools" className="workroom-launch-tabs mb-5 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-elevated p-1 lg:grid-cols-4">
+        <div role="tablist" aria-label="Launch tools" className="bb-launch-tabs workroom-launch-tabs grid grid-cols-2 gap-1 rounded-2xl border border-line bg-elevated p-2 lg:grid-cols-1">
           {tools.map(({ label, icon: Icon }, index) => (
             <button key={label} id={`${id}-tab-${index}`} type="button" role="tab"
               aria-controls={`${id}-panel-${index}`} aria-selected={index === active} tabIndex={index === active ? 0 : -1}
@@ -84,6 +84,7 @@ export function LaunchWorkspace({ initialReport, initialMode = "checklist" }: { 
         </div>
       </LayoutGroup>
 
+      <div className="bb-launch-content min-w-0">
       <details open={Boolean(reportId) || active !== 0 || undefined} className="workroom-launch-context mb-5 rounded-2xl">
         <summary className="flex min-h-13 cursor-pointer flex-wrap items-center justify-between gap-2 rounded-2xl px-5 py-3 sm:px-7">
           <span className="inline-flex items-center gap-2 font-display text-lg font-bold">
@@ -128,6 +129,7 @@ export function LaunchWorkspace({ initialReport, initialMode = "checklist" }: { 
           </div>
         </div>
       ))}
-    </>
+      </div>
+    </div>
   );
 }
