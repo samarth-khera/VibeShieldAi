@@ -1,154 +1,104 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ClipboardCheck, FileSearch, GitCompareArrows, GitPullRequest, ScanLine, SearchCode, Workflow } from "lucide-react";
-import { GithubConnect, GithubSession } from "@/components/home/github-session";
+import { ArrowUpRight, Brackets, Check, ClipboardCheck, FileSearch, GitBranch, Play, ShieldCheck, Terminal } from "lucide-react";
+import { ProductPreview, type PreviewScene } from "@/components/home/product-preview";
 import { GithubMark } from "@/components/home/github-mark";
-import { HeroScene } from "@/components/home/hero-scene";
-import { ProductWalkthrough } from "@/components/home/product-walkthrough";
-import { MarketingShell, StoryLink } from "@/components/site/marketing-shell";
-import { StoryFaq } from "@/components/site/story-faq";
-import "./field.css";
+import { PreviewMotion, ProductTour } from "./homepage-motion";
+import "./home.css";
+import "./homepage.css";
 
-const capabilities = [
-  { icon: ScanLine, title: "Find risks in your code.", description: "See exposed credentials, risky code patterns, and vulnerable dependencies, with the files and commit behind each finding.", href: "/scan", link: "Scan a repository" },
-  { icon: GitPullRequest, title: "Review the exact fix.", description: "Compare a proposed patch against the original code. For supported findings, verify the fix before opening a GitHub pull request.", href: "/demo-report", link: "See a sample report" },
-  { icon: Workflow, title: "Test the release.", description: "Choose smoke checks for a deployed page, inspect GitHub CI for your commit, and make a checklist for the flows your users rely on.", href: "/testing", link: "Open Testing" },
+const cards: {title:string; text:string; scene:PreviewScene; href:string; action:string}[] = [
+  {title:"Find what needs attention", text:"Scan a GitHub repository for exposed secrets, risky code patterns, and known dependency vulnerabilities. Every report is tied to the commit we checked.",scene:"scan",href:"/scan",action:"Scan a repository"},
+  {title:"See exactly what would change",text:"Review a proposed patch for a supported finding. Approve the exact diff for a rescan, then decide whether to open a pull request.",scene:"fix",href:"/product#fixes",action:"Explore fix review"},
+  {title:"Know what to test next",text:"Open a completed scan you started and describe a feature. VibeShield can use AI to select and order practical tests for you to run.",scene:"plan",href:"/launch-tools?tool=checklist",action:"Explore Launch Tools"},
+  {title:"Keep the release checks in view",text:"Run smoke checks against a deployed page and inspect the results GitHub CI published for the commit you scanned.",scene:"test",href:"/testing",action:"Open Testing"},
+  {title:"One report for the whole release",text:"Reopen a report, review scanner coverage, and use the same GitHub commit across Testing and Launch Tools.",scene:"scan",href:"/reports",action:"Browse reports"},
 ];
-
-const tools = [
-  { icon: ClipboardCheck, title: "Tell me what to test", description: "Turn a feature into a checklist you can run and track.", mode: "checklist" },
-  { icon: FileSearch, title: "Check a feature", description: "Find the code behind a page, form, or button.", mode: "feature" },
-  { icon: SearchCode, title: "Help me debug", description: "Use errors, failed checks, and commits to narrow down what to inspect.", mode: "debug" },
-  { icon: GitCompareArrows, title: "Check my deploy", description: "Compare an available deployment commit with your default branch.", mode: "deploy" },
+const evidence = [
+  [FileSearch,"Scanner coverage","See which scanners finished and which files or dependencies they could check."],
+  [GitBranch,"The checked commit","Find the commit SHA behind your scan and use it to match the report to your release."],
+  [ShieldCheck,"A finding with evidence","See the affected file, severity, and the redacted evidence behind a finding."],
+  [Brackets,"The proposed diff","Inspect the lines an AI-assisted fix would update before approving verification."],
+  [ClipboardCheck,"A practical test plan","Turn a feature description into ordered checks you can run and track."],
+  [Terminal,"GitHub CI results","View the checks that GitHub published for the scanned commit."],
+  [Check,"Browser smoke checks","Check a deployed page for an HTTPS response, HTML, timing, and visible headers."],
+] as const;
+const faq = [
+ ["What does VibeShield check?", "It scans a GitHub commit for exposed secrets, risky code patterns, and known dependency vulnerabilities. Each report shows scanner coverage."],
+ ["Can I scan a public repository?", "Yes. Paste its GitHub URL on the Scan page to get started."],
+ ["Can I scan a private repository?", "Connect GitHub and authorize the VibeShield GitHub App to access the repository."],
+ ["Does VibeShield change my code automatically?", "You review an AI-assisted patch and approve the exact change for verification. Opening a pull request is a separate action."],
+ ["How do I generate an AI checklist?", "Open a completed report you started, describe the feature you want to test, and choose Generate AI checklist."],
+ ["What website tests can I run?", "Select checks for HTTPS, HTML, browser-visible security headers, or response time."],
+ ["Can I see my CI results?", "Yes. Repository CI shows the check results GitHub published for the scanned commit."],
+ ["Where can I find a previous scan?", "Open Reports in the browser that started the scan, or open a saved report link."],
 ];
+const footer = [
+  ["Product", [["Overview","/product"],["How it works","/how-it-works"],["Sample report","/demo-report"]]],
+  ["Workspace", [["Scan","/scan"],["Reports","/reports"],["Testing","/testing"],["Launch Tools","/launch-tools"]]],
+  ["VibeShield", [["About","/about"],["GitHub repository","https://github.com/samarth-khera/VibeShieldAi"]]],
+] as const;
 
-const questions = [
-  { question: "Do I need to connect GitHub to get started?", answer: "You can scan a public repository by URL. Connect GitHub to choose repositories you’ve authorized, including eligible private repositories." },
-  { question: "Can I fix a finding myself?", answer: "Yes. Use the evidence in the report to make your own changes. If you ask for a supported AI patch, you can inspect the exact diff and choose whether to approve it and open a pull request." },
-  { question: "What does the Testing workspace check?", answer: "Choose browser-based checks for HTTPS availability, HTML, visible security headers, and response time. Repository CI shows the checks GitHub reports for the scanned commit." },
-  { question: "Can I plan tests before I scan a repository?", answer: "Yes. Launch Tools can build a checklist from a template. Select a completed scan report you own to tailor the checklist with AI." },
-  { question: "Does a clean report mean my app is ready?", answer: "Each report shows the scope and results of the checks that ran. Use that evidence alongside your own tests for critical flows and release requirements." },
-];
-
-export default function Home() {
-  return (
-    <MarketingShell route="/">
-      <section className="field-hero" aria-labelledby="hero-title">
-        <div className="launch-wrap field-hero-layout">
-          <div className="field-masthead">
-            <h1 id="hero-title">Know what’s<br />ready to ship.</h1>
-            <div className="field-hero-copy">
-              <p>Scan your GitHub repo for security issues, review fixes, and test your release before you ship.</p>
-              <div className="field-actions">
-                <Link href="/scan" className="release-github-button field-primary"><GithubMark size={19} /> Scan a repository <ArrowRight size={17} aria-hidden /></Link>
-                <a href="#how-it-works" className="launch-text-link">Try the walkthrough <ArrowDown size={16} aria-hidden /></a>
-              </div>
-            </div>
+function Feature({number}: {number:number}) {
+  const {title,text,scene,href,action}=cards[number];
+  return <div className="butter-feature-inner" data-reveal>
+    <div className="butter-copy"><h3>{title}</h3><p>{text}</p><Link href={href} className="butter-outline">{action}</Link></div>
+    <div className="butter-illustration"><ProductPreview scene={scene}/></div>
+  </div>;
+}
+export default function HomePage() {
+  return <PreviewMotion>
+    <header className="butter-hero">
+      <nav className="butter-wrap butter-nav" aria-label="Primary">
+        <Link className="butter-logo" href="/"><ShieldCheck size={23} /> VibeShield</Link>
+        <div><a href="#features">Features</a><Link href="/how-it-works">How it works</Link><Link href="/testing">Testing</Link><Link href="/launch-tools">Launch Tools</Link></div>
+        <div><Link href="/demo-report">Sample report</Link><Link className="butter-nav-cta" href="/scan">Start a scan</Link></div>
+      </nav>
+      <div className="butter-wrap butter-intro">
+        <h1>Find what’s broken.<br/>{" "}Ship with confidence.</h1>
+        <p>Scan your GitHub repository, review fixes with evidence, and plan the tests you need before deploying.</p>
+        <div className="butter-actions"><a className="butter-button butter-ink" href="/api/auth/github/start?returnTo=%2Fscan"><GithubMark size={20}/> Connect GitHub</a><Link className="butter-button butter-white" href="/scan">Scan a public repo</Link></div>
+      </div>
+      <ProductTour/>
+    </header>
+    <div className="butter-marquee" aria-label="Tools used by VibeShield"><div>{[0,1].map(i=><div key={i} aria-hidden={i===1}><span>GitHub</span><span>Gitleaks</span><span>Semgrep</span><span>OSV-Scanner</span><span>GitHub Actions</span></div>)}</div></div>
+    <section className="butter-wrap butter-statement" data-reveal><p><strong>Your code checks, findings, and release tests in one place.</strong> See what needs attention, review the exact fix, and know <mark>what to test</mark> before you deploy.</p></section>
+    <div id="features" className="butter-wrap butter-features">
+      <section className="butter-feature butter-scan"><h2>Scan.</h2><Feature number={0}/></section>
+      <section className="butter-feature butter-review"><h2>Review.</h2><Feature number={1}/><Feature number={2}/></section>
+      <section className="butter-feature butter-test"><h2>Test.</h2><Feature number={3}/></section>
+      <section className="butter-feature butter-ship"><h2>Ship.</h2><Feature number={4}/></section>
+    </div>
+    <section className="butter-wrap butter-evidence">
+      <h2 data-reveal>See what backs up a release</h2>
+      <div className="butter-wall">{evidence.map(([Icon,title,body])=><article key={title} data-reveal><Icon size={25}/><h3>{title}</h3><p>{body}</p></article>)}</div>
+      <Link className="butter-outline" href="/demo-report">Open a sample report</Link>
+    </section>
+    <section className="butter-wrap butter-community">
+      <div className="butter-orbit" data-orbit aria-hidden="true">{Array.from("VIBESHIELD").map((l,i)=><span key={i} style={{"--angle":`${i*36}deg`} as React.CSSProperties}>{l}</span>)}</div>
+      <Link className="butter-orbit-play" href="/how-it-works" aria-label="See how VibeShield works"><Play size={43}/></Link>
+      <p className="butter-statement" data-reveal><strong>Built for developers who want to know what they’re shipping.</strong> Start with a commit, follow the findings, and carry the evidence through to release.</p>
+      <Link className="butter-outline" href="/how-it-works">Explore the workflow</Link>
+    </section>
+    <section className="butter-wrap butter-faq" id="faq">
+      <h2 data-reveal>What.<br/>The.<br/>FAQ?</h2>
+      {faq.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}
+    </section>
+    <footer className="butter-footer">
+      <div className="butter-wrap">
+        <section className="butter-footer-card" aria-labelledby="butter-footer-title">
+          <div>
+            <h2 id="butter-footer-title">Check your next release.</h2>
+            <p>Paste a public GitHub URL or connect GitHub to choose a repository.</p>
           </div>
-          <div className="field-hero-art" aria-hidden="true">
-            <div className="field-hero-image" data-field-image>
-              <Image src="/release-team.webp" alt="" fill sizes="(max-width: 1344px) 100vw, 1280px" preload />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="field-index">
-        <nav className="launch-wrap" aria-label="Explore the homepage">
-          <a href="#how-it-works">Try the workflow <ArrowDown size={16} aria-hidden /></a>
-          <a href="#capabilities">What we check <ArrowDown size={16} aria-hidden /></a>
-          <a href="#launch-tools">Launch Tools <ArrowDown size={16} aria-hidden /></a>
+          <Link href="/scan" className="butter-button butter-ink butter-footer-action">
+            <GithubMark size={20}/> Open Scan <ArrowUpRight size={17} aria-hidden/>
+          </Link>
+        </section>
+        <nav className="butter-footer-grid" aria-label="Footer">
+          <Link href="/" className="butter-logo"><ShieldCheck size={23}/> VibeShield</Link>
+          {footer.map(([title,links])=><div key={title}><h2>{title}</h2>{links.map(([label,href])=><Link key={href} href={href}>{label}{href.startsWith("https")&&<ArrowUpRight size={12}/>}</Link>)}</div>)}
         </nav>
       </div>
-
-      <section className="field-section field-walkthrough" aria-labelledby="walkthrough-intro">
-        <div className="launch-wrap">
-          <div className="field-section-head" data-story-reveal>
-            <h2 id="walkthrough-intro" className="story-heading">Follow the evidence.</h2>
-            <p>Open a sample scan, inspect a patch, and see what you can check before a release.</p>
-          </div>
-          <HeroScene><ProductWalkthrough /></HeroScene>
-        </div>
-      </section>
-
-      <section id="capabilities" className="field-section field-capabilities" aria-labelledby="capabilities-title">
-        <div className="launch-wrap field-capabilities-layout">
-          <div className="field-capabilities-lead" data-story-reveal>
-            <h2 id="capabilities-title" className="story-heading">From repo to release.</h2>
-            <p>VibeShield brings code scanning, patch review, and pre-launch testing into one workflow.</p>
-            <StoryLink href="/product">Explore the product</StoryLink>
-          </div>
-          <ol className="field-capabilities-list">
-            {capabilities.map(({ icon: Icon, title, description, href, link }) => (
-              <li key={title}>
-                <Icon size={26} strokeWidth={1.6} aria-hidden />
-                <div><h3>{title}</h3><p>{description}</p><StoryLink href={href}>{link}</StoryLink></div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="launch-tools" className="field-section field-tools" aria-labelledby="home-tools">
-        <div className="launch-wrap home-tool-grid">
-          <div className="home-tool-intro" data-story-reveal>
-            <h2 id="home-tools" className="story-heading">What’s blocking your release?</h2>
-            <p>Start with the question you need answered. These tools help you inspect the code, plan tests, or trace a deployment.</p>
-            <StoryLink href="/launch-tools">Open Launch Tools</StoryLink>
-          </div>
-          <ul className="home-tool-list">
-            {tools.map(({ icon: Icon, title, description, mode }) => (
-              <li key={mode}>
-                <Link href={`/launch-tools?tool=${mode}`}>
-                  <span className="home-tool-icon"><Icon size={21} strokeWidth={1.7} aria-hidden /></span>
-                  <span><strong>{title}</strong><span className="home-tool-description">{description}</span></span>
-                  <ArrowUpRight className="home-tool-arrow" size={18} aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="mission" className="field-section field-mission" aria-labelledby="mission-title">
-        <div className="launch-wrap field-mission-layout">
-          <div className="field-mission-image">
-            <Image src="/release-review.webp" alt="" fill sizes="(max-width: 760px) 100vw, 50vw" data-story-image />
-          </div>
-          <div className="field-mission-copy" data-story-reveal>
-            <h2 id="mission-title" className="story-heading">You decide what ships.</h2>
-            <p>We built VibeShield for developers shipping their first AI-built app and teams reviewing their next release. Our goal is to give you enough evidence to make that call yourself.</p>
-            <ul>
-              <li><Check size={18} aria-hidden /> Choose which repositories to share.</li>
-              <li><Check size={18} aria-hidden /> Review proposed changes before approving them.</li>
-              <li><Check size={18} aria-hidden /> Open a pull request when you’re ready.</li>
-            </ul>
-            <StoryLink href="/about">Why we built VibeShield</StoryLink>
-          </div>
-        </div>
-      </section>
-
-      <section className="field-section field-faq" id="faq" aria-labelledby="home-faq">
-        <div className="launch-wrap story-split">
-          <div><h2 id="home-faq" className="story-heading">Before your first scan.</h2></div>
-          <StoryFaq items={questions} />
-        </div>
-      </section>
-
-      <GithubSession>
-        <section className="field-section field-cta" aria-labelledby="home-start">
-          <div className="launch-wrap story-start-inner">
-            <div>
-              <h2 id="home-start" className="story-heading">Start with a repository.</h2>
-              <p>Connect GitHub to select a repo, or scan a public GitHub URL.</p>
-            </div>
-            <div className="story-actions">
-              <GithubConnect />
-              <Link className="launch-text-link" href="/scan">Use a public URL <ArrowUpRight size={16} aria-hidden /></Link>
-            </div>
-          </div>
-        </section>
-      </GithubSession>
-    </MarketingShell>
-  );
+    </footer>
+  </PreviewMotion>;
 }

@@ -43,7 +43,7 @@ export function ReportView() {
     <div className="relative">
       <div className="bg-grid pointer-events-none absolute inset-x-0 top-0 h-96" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-6 py-10">
-        <Link href="/butter-preview" className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted hover:text-accent">
+        <Link href="/" className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted hover:text-accent">
           <ArrowLeft className="size-4" aria-hidden /> Back to homepage
         </Link>
 

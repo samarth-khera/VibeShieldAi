@@ -11,7 +11,7 @@ export function ButterSiteFrame({route,children}:{route:string;children:React.Re
   return <div className="butter-site" data-route={route}>
     <header className="bb-header">
       <nav className="bb-width bb-nav" aria-label="Primary">
-        <Link className="bb-brand" href="/butter-preview"><ShieldCheck size={22} aria-hidden/>VibeShield</Link>
+        <Link className="bb-brand" href="/"><ShieldCheck size={22} aria-hidden/>VibeShield</Link>
         <ul>{pages.map(([href,label])=><li key={href}><Link href={href} aria-current={route===href?"page":undefined}>{label}</Link></li>)}</ul>
         <Link className="bb-pill bb-dark" href="/demo-report">Sample report <ArrowRight size={16} aria-hidden/></Link>
       </nav>
@@ -20,7 +20,7 @@ export function ButterSiteFrame({route,children}:{route:string;children:React.Re
     <footer className="bb-footer">
       <div className="bb-width">
         <nav aria-label="Footer">
-          <Link className="bb-brand" href="/butter-preview"><ShieldCheck size={22} aria-hidden/>VibeShield</Link>
+          <Link className="bb-brand" href="/"><ShieldCheck size={22} aria-hidden/>VibeShield</Link>
           <div><Link href="/product">Product</Link><Link href="/how-it-works">How it works</Link><Link href="/about">About</Link></div>
           <div><Link href="/scan">Scan</Link><Link href="/testing">Testing</Link><Link href="/reports">Reports</Link></div>
           <div><Link href="/launch-tools">Launch Tools</Link><Link href="/demo-report">Sample report</Link></div>

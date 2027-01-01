@@ -22,9 +22,9 @@
   min-height:100vh;
   font-family:var(--font-inter),Arial,sans-serif;
 }
-.bb-width {width:min(calc(100% - 100px),1280px);margin-inline:auto}
+.bb-width {width:min(calc(100% - 88px),1120px);margin-inline:auto}
 .bb-header {background:var(--bb-yellow);border-bottom:1px solid #0a0b1e26}
-.bb-nav {display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:82px}
+.bb-nav {display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px}
 .bb-brand {display:inline-flex;align-items:center;gap:6px;font-weight:900;white-space:nowrap}
 .bb-nav ul {display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
 .bb-nav li a {display:flex;align-items:center;min-height:44px;border-radius:13px;padding:0 .75rem;font-weight:650;font-size:.85rem}
@@ -40,17 +40,17 @@
   .butter-site :where(button:not(:disabled),a.bb-pill,.workroom-action,.release-github-button):active {transform:translateY(1px) scale(.98);box-shadow:none}
 }
 .bb-workspace {background:white!important}
-.bb-workspace-header {position:relative;background:var(--bb-yellow);padding-block:44px 96px}
+.bb-workspace-header {position:relative;background:var(--bb-yellow);padding-block:28px 70px}
 .bb-workspace-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:25px;align-items:center}
-.bb-workspace-heading h1 {font-size:clamp(42px,6vw,86px);line-height:.99;font-weight:900;letter-spacing:-.065em;text-wrap:balance}
-.bb-workspace-heading p {font-size:clamp(15px,1.5vw,19px);max-width:58ch;line-height:1.55;margin-top:14px}
+.bb-workspace-heading h1 {font-size:clamp(35px,4.45vw,63px);line-height:1.05;font-weight:900;letter-spacing:-.065em;text-wrap:balance}
+.bb-workspace-heading p {font-size:clamp(15px,1.35vw,17px);max-width:58ch;line-height:1.55;margin-top:14px}
 .bb-heading-action {margin-top:16px}
 .bb-heading-action a {display:inline-flex;min-height:44px;align-items:center;gap:8px;padding:6px 15px;border:1px solid var(--bb-ink);border-radius:13px;background:white;text-decoration:none;font-weight:750}
-.bb-stamp {display:grid;place-items:center;width:134px;height:131px;border:2px solid var(--bb-ink);border-radius:28px;background:var(--bb-lavender);transform:rotate(10deg);box-shadow:6px 6px var(--bb-ink);margin-inline-end:14px}
+.bb-stamp {display:grid;place-items:center;width:104px;height:101px;border:2px solid var(--bb-ink);border-radius:28px;background:var(--bb-lavender);transform:rotate(10deg);box-shadow:6px 6px var(--bb-ink);margin-inline-end:14px}
 [data-route="/testing"] .bb-stamp {background:var(--bb-mint)}
 [data-route="/reports"] .bb-stamp {background:var(--bb-peach)}
 [data-route="/launch-tools"] .bb-stamp {background:var(--bb-pink)}
-.bb-workspace-content {position:relative;margin-top:-55px;padding-bottom:84px;min-width:0}
+.bb-workspace-content {position:relative;margin-top:-38px;padding-bottom:58px;min-width:0}
 .bb-scan-grid {display:grid;grid-template-columns:minmax(0,.63fr) minmax(0,1.37fr);gap:18px;align-items:start}
 .bb-scan-scope {order:-1;background:var(--bb-lavender)!important;color:var(--bb-ink)!important;border:1px solid var(--bb-ink);box-shadow:4px 4px var(--bb-ink)}
 .bb-scan-scope ul {--accent-foreground:var(--bb-ink);--color-accent-fg:var(--bb-ink)}
@@ -72,7 +72,7 @@
 .butter-site[data-route="/how-it-works"] .story-tinted {background:var(--bb-mint)}
 .butter-site .editorial-fix,.butter-site .story-dark {background:var(--bb-ink)}
 .butter-site .editorial-primary {background:#fff;border-color:var(--bb-ink)}
-.bb-footer {background:var(--bb-ink);color:white;padding:65px 0}
+.bb-footer {background:var(--bb-ink);color:white;padding:48px 0}
 .bb-footer nav {display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:16px}
 .bb-footer nav>div {display:grid;gap:10px;font-size:.875rem}
 .bb-footer nav a:hover {text-decoration:underline}
@@ -85,7 +85,7 @@
 }
 @media(max-width:650px){
   .bb-width {width:calc(100% - 28px)}
-  .bb-workspace-header {padding-block:29px 82px}
+  .bb-workspace-header {padding-block:22px 60px}
   .bb-workspace-heading {grid-template-columns:1fr}
   .bb-stamp {display:none}
   .bb-scan-grid {grid-template-columns:minmax(0,1fr)}
