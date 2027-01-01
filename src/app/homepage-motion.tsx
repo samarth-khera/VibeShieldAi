@@ -26,7 +26,7 @@ export function ProductTour() {
       <header><h2 id="butter-tour-title">VibeShield product tour</h2><form method="dialog"><button aria-label="Close tour"><X size={24}/></button></form></header>
       <div className="butter-tour-controls" aria-label="Tour steps">{steps.map((s,i)=><button key={s.scene} type="button" aria-pressed={active===i} onClick={()=>setActive(i)}>{s.name}</button>)}</div>
       <ProductPreview scene={steps[active].scene}/>
-      <Link href={steps[active].href} className="butter-outline">Open {steps[active].name} <ArrowRight size={15}/></Link>
+      <Link href={steps[active].href} className="butter-outline" onClick={()=>dialog.current?.close()}>Open {steps[active].name} <ArrowRight size={15}/></Link>
     </dialog>
   </div>;
 }
